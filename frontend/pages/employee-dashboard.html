@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PolicyMind AI — Employee Policy Assistant</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=JetBrains+Mono:wght@500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/static/css/tokens.css" />
+    <link rel="stylesheet" href="/static/css/dashboard.css" />
+  </head>
+  <body class="employee-body">
+    <div id="chatBackdrop" class="chat-backdrop" hidden></div>
+
+    <div class="chat-shell">
+      <!-- Left Sidebar: Brand, New Chat, Private Conversation History & Profile -->
+      <aside id="chatSidebar" class="chat-sidebar" aria-label="Chat History and Account">
+        <div class="chat-sidebar-top">
+          <div class="emp-brand">
+            <div class="emp-brand-mark" aria-hidden="true">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none">
+                <rect x="3" y="4" width="12" height="16" rx="2.5" stroke="#F0F2F1" stroke-width="1.8" />
+                <path d="M6.5 9H11.5M6.5 12.5H10.5" stroke="#F0F2F1" stroke-width="1.6" stroke-linecap="round" />
+                <path d="M15 7.5H18.5C19.88 7.5 21 8.62 21 10V17.5C21 18.88 19.88 20 18.5 20H15" stroke="#3DB38D" stroke-width="1.8" stroke-linecap="round" />
+              </svg>
+            </div>
+            <span class="emp-brand-name">PolicyMind <span>AI</span></span>
+          </div>
+
+          <button type="button" id="newChatBtn" class="chat-new-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>New Chat</span>
+          </button>
+        </div>
+
+        <div class="chat-history-block">
+          <div class="chat-history-label">Your Conversations</div>
+          <nav id="conversationList" class="chat-history-list" aria-label="Saved Conversations">
+            <div class="chat-history-empty">Loading conversations...</div>
+          </nav>
+        </div>
+
+        <div class="chat-sidebar-footer">
+          <a id="hrSwitchLink" href="/hr-dashboard" class="chat-footer-link" hidden>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+              <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+              <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+              <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+            </svg>
+            <span>HR Administration</span>
+          </a>
+
+          <div class="chat-user-card">
+            <div id="empAvatar" class="chat-user-avatar" aria-hidden="true">--</div>
+            <div class="chat-user-info">
+              <span id="empSidebarName" class="chat-user-name">Loading...</span>
+              <span id="empSidebarMeta" class="chat-user-meta">—</span>
+            </div>
+          </div>
+
+          <button type="button" id="empSidebarLogoutBtn" class="chat-logout-btn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+              <polyline points="16 17 21 12 16 7"></polyline>
+              <line x1="21" y1="12" x2="9" y2="12"></line>
+            </svg>
+            <span>Sign Out</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Main Chat Stage -->
+      <div class="chat-stage">
+        <header class="chat-topbar">
+          <div class="chat-topbar-left">
+            <button type="button" id="mobileSidebarBtn" class="chat-icon-btn" aria-label="Toggle conversations menu">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <line x1="3" y1="12" x2="21" y2="12"></line>
+                <line x1="3" y1="18" x2="21" y2="18"></line>
+              </svg>
+            </button>
+            <div class="chat-topbar-titles">
+              <span class="chat-topbar-kicker">Policy Assistant</span>
+              <strong id="activeChatTitle" class="chat-topbar-title">New Policy Conversation</strong>
+            </div>
+          </div>
+
+          <div class="chat-topbar-actions">
+            <span class="chat-kb-caption">Shared Company Knowledge Base</span>
+            <button type="button" id="topbarNewChatBtn" class="emp-btn">New Chat</button>
+            <button type="button" id="empTopbarLogoutBtn" class="emp-btn">Sign Out</button>
+          </div>
+        </header>
+
+        <!-- Scrollable Chat Messages Area -->
+        <main id="chatScrollArea" class="chat-scroll" aria-live="polite">
+          <!-- Welcome Empty State (shown for a new conversation) -->
+          <section id="chatWelcome" class="chat-welcome">
+            <div class="chat-welcome-mark" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+                <rect x="3" y="4" width="12" height="16" rx="2.5" stroke="#F0F2F1" stroke-width="1.7" />
+                <path d="M6.5 9H11.5M6.5 12.5H10.5M6.5 16H9.5" stroke="#F0F2F1" stroke-width="1.5" stroke-linecap="round" />
+                <path d="M15 7.5H18.5C19.88 7.5 21 8.62 21 10V17.5C21 18.88 19.88 20 18.5 20H15" stroke="#3DB38D" stroke-width="1.8" stroke-linecap="round" />
+              </svg>
+            </div>
+            <h1 id="empGreeting" class="chat-welcome-title">How can I help with company policies?</h1>
+            <p class="chat-welcome-copy">
+              Ask any question about approved company policies, leave, remote work, benefits, expenses, or workplace guidelines. Every answer cites the exact policy document and page.
+            </p>
+
+            <div class="chat-starters" role="list" aria-label="Suggested policy questions">
+              <button
+                type="button"
+                class="chat-starter-btn"
+                data-starter="What is our remote work and hybrid schedule policy?"
+              >
+                <span class="chat-starter-heading">Remote &amp; Hybrid Work</span>
+                <span class="chat-starter-text">What is our remote work and hybrid schedule policy?</span>
+              </button>
+              <button
+                type="button"
+                class="chat-starter-btn"
+                data-starter="How many paid vacation and sick leave days do employees receive?"
+              >
+                <span class="chat-starter-heading">Leave &amp; Time Off</span>
+                <span class="chat-starter-text">How many paid vacation and sick leave days do employees receive?</span>
+              </button>
+              <button
+                type="button"
+                class="chat-starter-btn"
+                data-starter="What are the working hours and overtime guidelines?"
+              >
+                <span class="chat-starter-heading">Hours &amp; Overtime</span>
+                <span class="chat-starter-text">What are the working hours and overtime guidelines?</span>
+              </button>
+              <button
+                type="button"
+                class="chat-starter-btn"
+                data-starter="How do I report workplace harassment or safety concerns?"
+              >
+                <span class="chat-starter-heading">Conduct &amp; Safety</span>
+                <span class="chat-starter-text">How do I report workplace harassment or safety concerns?</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- Message Thread -->
+          <div id="chatMessages" class="chat-messages" hidden></div>
+        </main>
+
+        <!-- Docked Message Composer -->
+        <footer class="chat-composer-wrap">
+          <form id="chatComposerForm" class="chat-composer" novalidate>
+            <textarea
+              id="chatInput"
+              class="chat-textarea"
+              rows="1"
+              maxlength="1200"
+              placeholder="Ask a question about company policies..."
+              aria-label="Ask a question about company policies"
+              required
+            ></textarea>
+            <button type="submit" id="chatSendBtn" class="chat-send-btn" aria-label="Send question" disabled>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="22" y1="2" x2="11" y2="13"></line>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+              </svg>
+            </button>
+          </form>
+          <p class="chat-footnote">
+            Grounded strictly in approved company policies · Your chat history is private to your account.
+          </p>
+        </footer>
+      </div>
+    </div>
+
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/employee-dashboard.js"></script>
+  </body>
+</html>

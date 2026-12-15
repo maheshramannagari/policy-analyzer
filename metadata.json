@@ -1,0 +1,6 @@
+{
+  "name": "PolicyMind AI",
+  "description": "Your Company's Knowledge. One Intelligent Assistant. Enterprise AI-powered company policy platform with role-based authentication for HR and employees.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,26 @@
+# PolicyMind AI — Local Storage Directories
+storage/database/*.db
+storage/database/*.db-wal
+storage/database/*.db-shm
+storage/uploads/policies/*.pdf
+storage/vector_db/*
+!storage/database/.gitkeep
+!storage/uploads/policies/.gitkeep
+!storage/vector_db/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# Environment
+.env
+
+# Node / Build
+node_modules/
+dist/
+server.js
+.DS_Store
+Thumbs.db

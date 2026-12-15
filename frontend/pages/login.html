@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PolicyMind AI — Sign In</title>
+    <meta
+      name="description"
+      content="Your Company's Knowledge. One Intelligent Assistant. Secure HR and Employee sign-in for PolicyMind AI."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=JetBrains+Mono:wght@500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/static/css/tokens.css" />
+    <link rel="stylesheet" href="/static/css/login.css" />
+  </head>
+  <body class="login-body">
+    <!-- Subtle geometric background shapes -->
+    <div class="ambient-canvas" aria-hidden="true">
+      <div class="ambient-grid"></div>
+      <div class="ambient-ring ambient-ring--lg"></div>
+      <div class="ambient-ring ambient-ring--md"></div>
+    </div>
+
+    <main class="login-shell">
+      <!-- Left Column: Brand Identity & Architectural Visual -->
+      <section class="brand-panel" aria-label="PolicyMind AI Overview">
+        <a href="/login" class="brand-lockup" aria-label="PolicyMind AI Home">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <rect x="3" y="4" width="12" height="16" rx="2.5" stroke="#FFFFFF" stroke-width="1.8" />
+              <path d="M6.5 9H11.5M6.5 12.5H10.5M6.5 16H9.5" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" />
+              <path d="M15 7.5H18.5C19.88 7.5 21 8.62 21 10V17.5C21 18.88 19.88 20 18.5 20H15" stroke="#F28C28" stroke-width="1.9" stroke-linecap="round" />
+              <circle cx="18" cy="13.5" r="1.4" fill="#F28C28" />
+            </svg>
+          </div>
+          <span class="brand-name">PolicyMind <span>AI</span></span>
+        </a>
+
+        <div class="brand-copy">
+          <h1 class="brand-headline">Your Company's Knowledge. One Intelligent Assistant.</h1>
+          <p class="brand-subcopy">
+            Centralize HR handbooks, benefits, and compliance guidelines in a private company knowledge base—giving every employee instant, accurate policy guidance.
+          </p>
+        </div>
+
+        <figure class="visual-frame">
+          <img
+            id="heroVisualImg"
+            src="/static/assets/policymind-hero-visual.jpg"
+            alt="Layered translucent glass planes and architectural white policy folios accented with warm tangerine light over deep emerald"
+            referrerpolicy="no-referrer"
+          />
+          <figcaption class="visual-scrim">
+            <div class="visual-caption">
+              <span class="visual-caption-title">Enterprise Policy Intelligence</span>
+              <span class="visual-caption-meta">
+                <span>Role-Based Access</span>
+                <span aria-hidden="true">·</span>
+                <span>Private SQLite Directory</span>
+                <span aria-hidden="true">·</span>
+                <span>Local-First Architecture</span>
+              </span>
+            </div>
+          </figcaption>
+        </figure>
+
+        <div class="pillars-row">
+          <div class="pillar-item">
+            <span class="pillar-title">HR Governance</span>
+            <span class="pillar-desc">Dedicated workspace to manage staff accounts and official policy documents.</span>
+          </div>
+          <div class="pillar-item">
+            <span class="pillar-title">Employee Clarity</span>
+            <span class="pillar-desc">Calm, distraction-free workspace tailored for fast policy answers.</span>
+          </div>
+          <div class="pillar-item">
+            <span class="pillar-title">Zero Cloud Lock-In</span>
+            <span class="pillar-desc">Runs completely on open-source local infrastructure under your control.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Authentication Card -->
+      <section class="auth-column" aria-label="Account Authentication">
+        <div class="auth-card">
+          <!-- Loading Skeleton while checking initial setup status -->
+          <div id="cardLoading" class="card-loading" aria-live="polite">
+            <div class="skeleton-bar skeleton-bar--title"></div>
+            <div class="skeleton-bar" style="width: 82%"></div>
+            <div class="skeleton-bar skeleton-bar--input"></div>
+            <div class="skeleton-bar skeleton-bar--input"></div>
+            <div class="skeleton-bar skeleton-bar--input"></div>
+          </div>
+
+          <!-- Dynamic Header -->
+          <header id="authHeader" class="auth-card-header" hidden>
+            <p id="authKicker" class="auth-kicker">Role-Based Portal Sign In</p>
+            <h2 id="authTitle" class="auth-title">Sign in to PolicyMind AI</h2>
+            <p id="authSubtitle" class="auth-subtitle">
+              Choose HR Login or Employee Login, then continue with your role username or Google account.
+            </p>
+          </header>
+
+          <!-- Feedback Alert Banner -->
+          <div id="alertBanner" class="alert-banner" role="alert" hidden>
+            <span id="alertIcon" class="alert-icon" aria-hidden="true"></span>
+            <span id="alertMessage"></span>
+          </div>
+
+          <!-- VIEW 1: Two-Mode Login Form (Continue with Username + Continue with Google) -->
+          <form id="loginForm" class="auth-form" novalidate hidden>
+            <div class="login-type-tabs" role="tablist" aria-label="Select login portal">
+              <button
+                type="button"
+                id="tabHrLogin"
+                class="login-type-tab is-active"
+                role="tab"
+                aria-selected="true"
+                data-login-type="hr_admin"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 2L4 5v6c0 5.55 3.84 10.74 8 12 4.16-1.26 8-6.45 8-12V5l-8-3z"></path>
+                </svg>
+                <span>HR Login</span>
+              </button>
+              <button
+                type="button"
+                id="tabEmployeeLogin"
+                class="login-type-tab"
+                role="tab"
+                aria-selected="false"
+                data-login-type="employee"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                </svg>
+                <span>Employee Login</span>
+              </button>
+            </div>
+
+            <!-- HR Login Fields (Role-Based .hr Username) -->
+            <div id="hrLoginFields" class="field-group">
+              <div class="field-label-row">
+                <label id="loginUsernameLabel" class="field-label" for="loginName">HR Username</label>
+                <span id="loginRoleSuffixChip" class="role-format-chip">format: name.hr</span>
+              </div>
+              <div class="input-wrap">
+                <span class="input-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="8" r="4"></circle>
+                    <path d="M5 20c0-3.8 3.1-6.5 7-6.5s7 2.7 7 6.5"></path>
+                  </svg>
+                </span>
+                <input
+                  id="loginName"
+                  name="username"
+                  type="text"
+                  class="text-input text-input--mono"
+                  placeholder="e.g. mahesh.hr"
+                  autocomplete="username"
+                />
+              </div>
+              <span id="loginUsernameHint" class="field-hint">
+                HR Login accepts only registered <strong>.hr</strong> usernames (e.g. mahesh.hr).
+              </span>
+            </div>
+
+            <!-- Employee Login Fields (Full Name + Department -> Direct Portal Entry) -->
+            <div id="employeeLoginFields" class="auth-form" hidden>
+              <div class="field-group">
+                <div class="field-label-row">
+                  <label class="field-label" for="empLoginFullName">Full Name</label>
+                  <span id="empUsernamePreviewChip" class="role-format-chip">name.employee</span>
+                </div>
+                <div class="input-wrap">
+                  <span class="input-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="8" r="4"></circle>
+                      <path d="M5 20c0-3.8 3.1-6.5 7-6.5s7 2.7 7 6.5"></path>
+                    </svg>
+                  </span>
+                  <input
+                    id="empLoginFullName"
+                    name="full_name"
+                    type="text"
+                    class="text-input"
+                    placeholder="e.g. Mahesh or Kiran Kumar"
+                    autocomplete="name"
+                  />
+                </div>
+                <span class="field-hint">
+                  A unique username is created automatically (e.g. <code>mahesh.employee</code>, <code>kiran.kumar.employee</code>). Returning employees reopen their existing account.
+                </span>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="empLoginDepartment">Department</label>
+                <div class="input-wrap">
+                  <span class="input-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M3 21h18"></path>
+                      <path d="M5 21V7l7-4 7 4v14"></path>
+                      <path d="M9 21v-6h6v6"></path>
+                    </svg>
+                  </span>
+                  <input
+                    id="empLoginDepartment"
+                    name="department"
+                    type="text"
+                    list="departmentSuggestions"
+                    class="text-input"
+                    placeholder="e.g. CSE, ECE, IT, Engineering"
+                    autocomplete="organization-title"
+                  />
+                  <datalist id="departmentSuggestions">
+                    <option value="CSE"></option>
+                    <option value="ECE"></option>
+                    <option value="IT"></option>
+                    <option value="Engineering"></option>
+                    <option value="Operations"></option>
+                    <option value="Finance"></option>
+                    <option value="Sales"></option>
+                    <option value="Human Resources"></option>
+                  </datalist>
+                </div>
+                <span class="field-hint">
+                  Multiple employees can share the same department. Enter directly without waiting for HR approval.
+                </span>
+              </div>
+            </div>
+
+            <div class="form-utility-row">
+              <label class="checkbox-label">
+                <input id="rememberMe" name="remember_me" type="checkbox" class="checkbox-input" />
+                <span>Keep me signed in for 14 days</span>
+              </label>
+            </div>
+
+            <button type="submit" id="loginSubmitBtn" class="btn-primary">
+              <span id="loginSubmitText">Continue with Username</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14"></path>
+                <path d="m13 6 6 6-6 6"></path>
+              </svg>
+            </button>
+
+            <div id="googleAuthSection" class="auth-form">
+              <div class="auth-divider" aria-hidden="true">
+                <span>or</span>
+              </div>
+
+              <div class="google-auth-block">
+                <button type="button" id="googleSignInBtn" class="btn-google">
+                  <svg class="google-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+                    <path fill="#34A853" d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"/>
+                    <path fill="#FBBC05" d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 000 10.76l3.98-3.09z"/>
+                    <path fill="#EA4335" d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+                  </svg>
+                  <span id="googleSignInText">Continue with Google</span>
+                </button>
+                <p id="googleSignInHint" class="google-hint">
+                  Sign in with your HR-registered Google account. Unregistered Google accounts are denied automatically.
+                </p>
+              </div>
+            </div>
+
+            <div id="loginSecurityNotice" class="demo-mode-notice" role="note">
+              <strong>Access Safeguard:</strong> HR Login enforces strict <code>.hr</code> role usernames and server-verified Google OAuth 2.0 against pre-registered accounts.
+            </div>
+          </form>
+
+          <!-- VIEW 2: One-Time Initial HR Admin Setup -->
+          <form id="setupAdminForm" class="auth-form" novalidate hidden>
+            <div class="field-grid">
+              <div class="field-group">
+                <label class="field-label" for="setupFullName">HR Full Name</label>
+                <input
+                  id="setupFullName"
+                  name="full_name"
+                  type="text"
+                  class="text-input text-input--no-icon"
+                  placeholder="e.g. Mahesh"
+                  autocomplete="name"
+                  required
+                />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="setupUsername">HR Username (.hr)</label>
+                <input
+                  id="setupUsername"
+                  name="username"
+                  type="text"
+                  class="text-input text-input--no-icon text-input--mono"
+                  placeholder="e.g. mahesh.hr"
+                  autocomplete="username"
+                  required
+                />
+              </div>
+            </div>
+            <span class="field-hint">
+              HR usernames automatically use the <strong>.hr</strong> suffix (for example, <code>mahesh.hr</code>).
+            </span>
+
+            <div class="field-group">
+              <label class="field-label" for="setupGoogleEmail">Verified Google Email (Optional)</label>
+              <input
+                id="setupGoogleEmail"
+                name="google_email"
+                type="email"
+                class="text-input text-input--no-icon"
+                placeholder="e.g. mahesh@gmail.com"
+                autocomplete="email"
+              />
+              <span class="field-hint">
+                Link your Google email to enable <strong>Continue with Google</strong> for this HR account.
+              </span>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="setupDepartment">Department</label>
+              <input
+                id="setupDepartment"
+                name="department"
+                type="text"
+                class="text-input text-input--no-icon"
+                placeholder="Human Resources"
+                value="Human Resources"
+                required
+              />
+            </div>
+
+            <button type="submit" id="setupSubmitBtn" class="btn-primary">
+              <span>Create Initial HR Admin</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14"></path>
+                <path d="m13 6 6 6-6 6"></path>
+              </svg>
+            </button>
+
+            <div class="demo-mode-notice" role="note">
+              <strong>Role-Based Accounts:</strong> All HR accounts use <code>.hr</code> usernames and all employee accounts use <code>.employee</code> usernames, with optional verified Google Sign-In linking.
+            </div>
+          </form>
+
+          <footer class="auth-card-footer">
+            <span>Server-verified role access</span>
+            <span>HR &amp; Employee Portal</span>
+          </footer>
+        </div>
+      </section>
+    </main>
+
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/login.js"></script>
+  </body>
+</html>

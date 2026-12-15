@@ -1,0 +1,17 @@
+# PolicyMind AI — Free & Open-Source Python Dependencies
+# Optimised for Windows 11 laptops with 8 GB RAM
+
+# --- Stage 1 & 2: Backend API, Server, Auth & Dashboard ---
+fastapi==0.115.6
+uvicorn[standard]==0.32.1
+pydantic==2.10.3
+python-dotenv==1.0.1
+python-multipart==0.0.20
+
+# --- Stage 3: Local PDF Extraction, Embeddings & Persistent Vector Store ---
+pymupdf==1.25.1
+sentence-transformers==3.3.1
+chromadb==0.5.23
+
+# --- Stage 5: Local Ollama RAG Intelligence Engine ---
+httpx==0.28.1

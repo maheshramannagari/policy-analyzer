@@ -1,0 +1,1518 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PolicyMind AI — HR / Admin Dashboard</title>
+    <meta
+      name="description"
+      content="Enterprise HR Administration Console for PolicyMind AI."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/static/css/tokens.css" />
+    <link rel="stylesheet" href="/static/css/hr-dashboard.css" />
+    <link rel="stylesheet" href="/static/css/policy-management.css" />
+  </head>
+  <body class="hr-app">
+    <div id="sidebarBackdrop" class="sidebar-backdrop" hidden></div>
+
+    <div class="hr-layout">
+      <!-- ================================================================
+           EMERALD ENTERPRISE SIDEBAR (11 Navigation Items, Collapsible)
+           ================================================================ -->
+      <aside id="hrSidebar" class="hr-sidebar" aria-label="HR Dashboard Navigation">
+        <div class="sidebar-top">
+          <a href="#overview" class="sidebar-brand" data-route="overview" aria-label="PolicyMind AI Overview">
+            <div class="sidebar-logo-mark" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <rect x="3" y="4" width="12" height="16" rx="2.5" stroke="#FFFFFF" stroke-width="1.8" />
+                <path d="M6.5 9H11.5M6.5 12.5H10.5" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" />
+                <path d="M15 7.5H18.5C19.88 7.5 21 8.62 21 10V17.5C21 18.88 19.88 20 18.5 20H15" stroke="#F28C28" stroke-width="1.9" stroke-linecap="round" />
+                <circle cx="18" cy="13.5" r="1.3" fill="#F28C28" />
+              </svg>
+            </div>
+            <span class="sidebar-brand-text">PolicyMind <span>AI</span></span>
+          </a>
+
+          <button
+            type="button"
+            id="sidebarCollapseBtn"
+            class="sidebar-collapse-btn"
+            aria-label="Collapse sidebar"
+            aria-expanded="true"
+            title="Collapse sidebar"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m15 18-6-6 6-6"></path>
+            </svg>
+          </button>
+        </div>
+
+        <nav class="sidebar-scroll" aria-label="Primary Sections">
+          <div class="sidebar-group-label">Core</div>
+
+          <button type="button" class="side-link is-active" data-route="overview" title="Overview">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="9" rx="1.5"></rect>
+              <rect x="14" y="3" width="7" height="5" rx="1.5"></rect>
+              <rect x="14" y="12" width="7" height="9" rx="1.5"></rect>
+              <rect x="3" y="16" width="7" height="5" rx="1.5"></rect>
+            </svg>
+            <span class="side-link-label">Overview</span>
+          </button>
+
+          <button type="button" class="side-link" data-route="policies" title="Policy Management">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="8" y1="13" x2="16" y2="13"></line>
+              <line x1="8" y1="17" x2="13" y2="17"></line>
+            </svg>
+            <span class="side-link-label">Policy Management</span>
+          </button>
+
+          <button type="button" class="side-link" data-route="upload-policy" title="Upload New Policy">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+            <span class="side-link-label">Upload New Policy</span>
+          </button>
+
+          <button type="button" class="side-link" data-route="versions" title="Policy Version History">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+              <path d="M3 3v5h5"></path>
+              <path d="M12 7v5l3 2"></path>
+            </svg>
+            <span class="side-link-label">Policy Version History</span>
+          </button>
+
+          <div class="sidebar-group-label">People &amp; Intelligence</div>
+
+          <button type="button" class="side-link" data-route="employees" title="Employee Management">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+            <span class="side-link-label">Employee Management</span>
+          </button>
+
+          <button type="button" class="side-link" data-route="knowledge-base" title="AI Knowledge Base">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+              <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+              <path d="M3 5v14a9 3 0 0 0 18 0V5"></path>
+              <path d="M3 12a9 3 0 0 0 18 0"></path>
+            </svg>
+            <span class="side-link-label">AI Knowledge Base</span>
+          </button>
+
+          <button type="button" class="side-link" data-route="questions" title="Employee Questions">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            </svg>
+            <span class="side-link-label">Employee Questions</span>
+          </button>
+
+          <button type="button" class="side-link" data-route="analytics" title="Usage Analytics">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="20" x2="18" y2="10"></line>
+              <line x1="12" y1="20" x2="12" y2="4"></line>
+              <line x1="6" y1="20" x2="6" y2="14"></line>
+            </svg>
+            <span class="side-link-label">Usage Analytics</span>
+          </button>
+
+          <div class="sidebar-group-label">Governance</div>
+
+          <button type="button" class="side-link" data-route="activity-logs" title="Activity Logs">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <path d="M9 15l2 2 4-4"></path>
+            </svg>
+            <span class="side-link-label">Activity Logs</span>
+          </button>
+
+          <button type="button" class="side-link" data-route="settings" title="Settings">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+            <span class="side-link-label">Settings</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <button type="button" id="sidebarLogoutBtn" class="side-link side-link--logout" title="Logout">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+              <polyline points="16 17 21 12 16 7"></polyline>
+              <line x1="21" y1="12" x2="9" y2="12"></line>
+            </svg>
+            <span class="side-link-label">Logout</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- ================================================================
+           MAIN STAGE (Sticky Header + Multi-Section Content)
+           ================================================================ -->
+      <div class="hr-main-wrap">
+        <header class="hr-header">
+          <div class="header-left">
+            <button
+              type="button"
+              id="mobileMenuBtn"
+              class="mobile-menu-btn"
+              aria-label="Open navigation menu"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <line x1="3" y1="12" x2="21" y2="12"></line>
+                <line x1="3" y1="18" x2="21" y2="18"></line>
+              </svg>
+            </button>
+            <div class="header-greeting">
+              <h1 class="header-welcome">Welcome back, HR Admin</h1>
+              <span id="headerCurrentDate" class="header-date">Loading date...</span>
+            </div>
+          </div>
+
+          <div class="header-right">
+            <!-- Global Search Bar -->
+            <div class="header-search-wrap">
+              <span class="header-search-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+              </span>
+              <input
+                id="globalSearchInput"
+                type="search"
+                class="header-search-input"
+                placeholder="Search sections, staff, policies..."
+                aria-label="Search HR dashboard"
+              />
+              <div id="globalSearchResults" class="search-results-popover" hidden></div>
+            </div>
+
+            <!-- Notifications Dropdown -->
+            <div class="popover-anchor">
+              <button
+                type="button"
+                id="notificationsBtn"
+                class="icon-action-btn"
+                aria-label="Notifications"
+                aria-expanded="false"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                </svg>
+                <span id="notifBadge" class="notif-count" hidden>0</span>
+              </button>
+              <div id="notificationsPanel" class="dropdown-panel" hidden>
+                <div class="dropdown-head">
+                  <span>Notifications</span>
+                  <button type="button" id="refreshNotifBtn" class="btn-outline btn-sm">Refresh</button>
+                </div>
+                <div id="notificationsList" class="dropdown-body"></div>
+              </div>
+            </div>
+
+            <!-- Admin Profile Dropdown -->
+            <div class="popover-anchor">
+              <button
+                type="button"
+                id="profileMenuBtn"
+                class="profile-trigger"
+                aria-expanded="false"
+                aria-label="Admin account menu"
+              >
+                <span id="profileAvatar" class="profile-avatar">HR</span>
+                <span id="profileNameDisplay" class="profile-name">HR Admin</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </button>
+              <div id="profileDropdown" class="dropdown-panel dropdown-panel--profile" hidden>
+                <div class="dropdown-head" style="flex-direction: column; align-items: flex-start; gap: 2px;">
+                  <span id="dropdownAdminName">HR Admin</span>
+                  <span id="dropdownAdminMeta" class="cell-muted" style="font-weight: 500;">—</span>
+                </div>
+                <div class="dropdown-body">
+                  <button type="button" class="dropdown-item-btn" data-profile-jump="settings">
+                    <strong>Settings &amp; Security</strong>
+                    <span class="cell-muted">Organization preferences &amp; password</span>
+                  </button>
+                  <button type="button" class="dropdown-item-btn" id="openEmployeeViewBtn">
+                    <strong>Preview Employee Portal</strong>
+                    <span class="cell-muted">View dark-mode employee workspace</span>
+                  </button>
+                  <button type="button" class="dropdown-item-btn" id="profileLogoutBtn" style="color: var(--pm-error);">
+                    <strong>Sign Out</strong>
+                    <span class="cell-muted">End current HR Admin session</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Primary Quick Action Button -->
+            <button type="button" id="headerUploadPolicyBtn" class="btn-tangerine">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+              <span>Upload Policy</span>
+            </button>
+          </div>
+        </header>
+
+        <main class="hr-content">
+          <!-- Global Notice / Error Feedback -->
+          <div id="globalNotice" class="global-notice" role="status" hidden>
+            <span id="globalNoticeText"></span>
+          </div>
+
+          <!-- ============================================================
+               VIEW 1: OVERVIEW
+               ============================================================ -->
+          <section id="view-overview" class="hr-view">
+            <!-- 6 Live SQLite Statistics Cards -->
+            <div class="stats-grid" aria-label="Key Platform Statistics">
+              <article class="stat-card">
+                <div class="stat-meta">
+                  <span class="stat-label">Total Policies</span>
+                  <span id="kpiTotalPolicies" class="stat-value"><span class="skeleton"></span></span>
+                  <span class="stat-footnote">Stored in policy registry</span>
+                </div>
+                <div class="stat-icon stat-icon--emerald" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                  </svg>
+                </div>
+              </article>
+
+              <article class="stat-card">
+                <div class="stat-meta">
+                  <span class="stat-label">Active Policies</span>
+                  <span id="kpiActivePolicies" class="stat-value"><span class="skeleton"></span></span>
+                  <span class="stat-footnote">Published for employees</span>
+                </div>
+                <div class="stat-icon stat-icon--teal" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                  </svg>
+                </div>
+              </article>
+
+              <article class="stat-card">
+                <div class="stat-meta">
+                  <span class="stat-label">Total Employees</span>
+                  <span id="kpiTotalEmployees" class="stat-value"><span class="skeleton"></span></span>
+                  <span id="kpiTotalAccountsFoot" class="stat-footnote">Employee accounts</span>
+                </div>
+                <div class="stat-icon stat-icon--slate" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="9" cy="7" r="4"></circle>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                  </svg>
+                </div>
+              </article>
+
+              <article class="stat-card">
+                <div class="stat-meta">
+                  <span class="stat-label">Indexed Documents</span>
+                  <span id="kpiIndexedDocs" class="stat-value"><span class="skeleton"></span></span>
+                  <span class="stat-footnote">Synced in vector store</span>
+                </div>
+                <div class="stat-icon stat-icon--tangerine" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+                    <path d="M3 5v14a9 3 0 0 0 18 0V5"></path>
+                    <path d="M3 12a9 3 0 0 0 18 0"></path>
+                  </svg>
+                </div>
+              </article>
+
+              <article class="stat-card">
+                <div class="stat-meta">
+                  <span class="stat-label">Questions Asked</span>
+                  <span id="kpiQuestionsAsked" class="stat-value"><span class="skeleton"></span></span>
+                  <span id="kpiUnansweredFoot" class="stat-footnote">Total employee inquiries</span>
+                </div>
+                <div class="stat-icon stat-icon--amber" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                  </svg>
+                </div>
+              </article>
+
+              <article class="stat-card">
+                <div class="stat-meta">
+                  <span class="stat-label">AI System Status</span>
+                  <span id="kpiAiStatus" class="stat-value stat-value--status"><span class="skeleton"></span></span>
+                  <span id="kpiAiModelFoot" class="stat-footnote">Local Ollama runtime</span>
+                </div>
+                <div class="stat-icon stat-icon--status" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="4" y="4" width="16" height="16" rx="3"></rect>
+                    <rect x="9" y="9" width="6" height="6"></rect>
+                    <line x1="9" y1="1" x2="9" y2="4"></line>
+                    <line x1="15" y1="1" x2="15" y2="4"></line>
+                    <line x1="9" y1="20" x2="9" y2="23"></line>
+                    <line x1="15" y1="20" x2="15" y2="23"></line>
+                  </svg>
+                </div>
+              </article>
+            </div>
+
+            <!-- 4 Working Quick Action Buttons -->
+            <div class="quick-actions-grid" aria-label="Quick Actions">
+              <button type="button" id="qaUploadPolicy" class="quick-action-btn quick-action-btn--primary">
+                <span class="quick-action-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="17 8 12 3 7 8"></polyline>
+                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                  </svg>
+                </span>
+                <span class="quick-action-copy">
+                  <span class="quick-action-title">Upload New Policy</span>
+                  <span class="quick-action-sub">Open PDF policy workspace</span>
+                </span>
+              </button>
+
+              <button type="button" id="qaAddEmployee" class="quick-action-btn">
+                <span class="quick-action-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="8.5" cy="7" r="4"></circle>
+                    <line x1="20" y1="8" x2="20" y2="14"></line>
+                    <line x1="23" y1="11" x2="17" y2="11"></line>
+                  </svg>
+                </span>
+                <span class="quick-action-copy">
+                  <span class="quick-action-title">Add Employee</span>
+                  <span class="quick-action-sub">Provision staff credentials</span>
+                </span>
+              </button>
+
+              <button type="button" id="qaViewHistory" class="quick-action-btn">
+                <span class="quick-action-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+                    <path d="M3 3v5h5"></path>
+                    <path d="M12 7v5l3 2"></path>
+                  </svg>
+                </span>
+                <span class="quick-action-copy">
+                  <span class="quick-action-title">View Policy History</span>
+                  <span class="quick-action-sub">Inspect document versions</span>
+                </span>
+              </button>
+
+              <button type="button" id="qaUnanswered" class="quick-action-btn">
+                <span class="quick-action-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                  </svg>
+                </span>
+                <span class="quick-action-copy">
+                  <span class="quick-action-title">View Unanswered Questions</span>
+                  <span class="quick-action-sub">Review pending HR items</span>
+                </span>
+              </button>
+            </div>
+
+            <!-- C. AI Knowledge Base Status -->
+            <section class="card" aria-label="AI Knowledge Base Status">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">AI Knowledge Base Status</h2>
+                  <p class="card-subtitle">Live index metrics queried from SQLite and local storage configuration.</p>
+                </div>
+                <button type="button" id="overviewKbBtn" class="btn-outline btn-sm">
+                  Open Knowledge Base
+                </button>
+              </div>
+              <div class="kb-metrics-grid">
+                <div class="kb-metric">
+                  <span class="kb-metric-label">Total Indexed Documents</span>
+                  <span id="kbOverviewDocs" class="kb-metric-value">0</span>
+                </div>
+                <div class="kb-metric">
+                  <span class="kb-metric-label">Indexed Chunks</span>
+                  <span id="kbOverviewChunks" class="kb-metric-value">0</span>
+                </div>
+                <div class="kb-metric">
+                  <span class="kb-metric-label">Latest Indexing Status</span>
+                  <span id="kbOverviewStatus" class="kb-metric-value">Idle</span>
+                </div>
+                <div class="kb-metric">
+                  <span class="kb-metric-label">Last Successful Indexing</span>
+                  <span id="kbOverviewLastTime" class="kb-metric-value">Not run yet</span>
+                </div>
+              </div>
+            </section>
+
+            <!-- A. Recent Policy Updates & B. Recent Employee Questions -->
+            <div class="split-2">
+              <section class="card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Recent Policy Updates</h2>
+                    <p class="card-subtitle">Latest revisions stored in PolicyMind AI.</p>
+                  </div>
+                  <button type="button" class="btn-outline btn-sm" data-jump-route="policies">
+                    View All
+                  </button>
+                </div>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Policy Name</th>
+                        <th>Version</th>
+                        <th>Upload Date</th>
+                        <th>Status</th>
+                        <th>Uploaded By</th>
+                      </tr>
+                    </thead>
+                    <tbody id="overviewPoliciesBody">
+                      <tr><td colspan="5" class="cell-muted">Loading recent policies...</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+
+              <section class="card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Recent Employee Questions</h2>
+                    <p class="card-subtitle">Latest employee inquiries logged in SQLite.</p>
+                  </div>
+                  <button type="button" class="btn-outline btn-sm" data-jump-route="questions">
+                    View All
+                  </button>
+                </div>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Employee ID</th>
+                        <th>Question</th>
+                        <th>Date</th>
+                        <th>Answer Status</th>
+                      </tr>
+                    </thead>
+                    <tbody id="overviewQuestionsBody">
+                      <tr><td colspan="4" class="cell-muted">Loading recent questions...</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            </div>
+
+            <!-- D. Analytics (3 Interactive Offline SVG Charts) -->
+            <div class="split-analytics">
+              <section class="card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Questions Over Time</h2>
+                    <p class="card-subtitle">Last 14 days</p>
+                  </div>
+                </div>
+                <div id="chartQuestionsOverTime" class="chart-box"></div>
+              </section>
+
+              <section class="card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Top Policy Categories</h2>
+                    <p class="card-subtitle">Most frequently searched</p>
+                  </div>
+                </div>
+                <div id="chartTopCategories" class="chart-box"></div>
+              </section>
+
+              <section class="card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Employee Activity</h2>
+                    <p class="card-subtitle">Portal events &amp; inquiries</p>
+                  </div>
+                </div>
+                <div id="chartEmployeeActivity" class="chart-box"></div>
+              </section>
+            </div>
+          </section>
+
+          <!-- ============================================================
+               VIEW 2: POLICY MANAGEMENT (Stage 3 Full Document Library)
+               ============================================================ -->
+          <section id="view-policies" class="hr-view" hidden>
+            <div class="view-head">
+              <div>
+                <h2 class="view-title">Policy Management</h2>
+                <p class="view-subtitle">
+                  Manage uploaded company policy PDFs, inspect extracted pages &amp; chunks, and track local vector indexing.
+                </p>
+              </div>
+              <button type="button" class="btn-tangerine" data-jump-route="upload-policy">
+                Upload New Policy
+              </button>
+            </div>
+
+            <!-- 5 Live SQLite Policy Summary KPI Cards -->
+            <div class="policy-stats-grid" aria-label="Policy library metrics">
+              <article class="policy-stat-card">
+                <div class="policy-stat-top">
+                  <span class="policy-stat-label">Total Uploaded</span>
+                  <span class="policy-stat-dot policy-stat-dot--emerald" aria-hidden="true">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                      <polyline points="14 2 14 8 20 8" />
+                    </svg>
+                  </span>
+                </div>
+                <div id="pmStatTotal" class="policy-stat-value">0</div>
+              </article>
+
+              <article class="policy-stat-card">
+                <div class="policy-stat-top">
+                  <span class="policy-stat-label">Active Policies</span>
+                  <span class="policy-stat-dot policy-stat-dot--teal" aria-hidden="true">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                  </span>
+                </div>
+                <div id="pmStatActive" class="policy-stat-value">0</div>
+              </article>
+
+              <article class="policy-stat-card">
+                <div class="policy-stat-top">
+                  <span class="policy-stat-label">Processing</span>
+                  <span class="policy-stat-dot policy-stat-dot--amber" aria-hidden="true">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="12" cy="12" r="9" />
+                      <polyline points="12 7 12 12 15 14" />
+                    </svg>
+                  </span>
+                </div>
+                <div id="pmStatProcessing" class="policy-stat-value">0</div>
+              </article>
+
+              <article class="policy-stat-card">
+                <div class="policy-stat-top">
+                  <span class="policy-stat-label">Failed Documents</span>
+                  <span class="policy-stat-dot policy-stat-dot--error" aria-hidden="true">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="12" cy="12" r="9" />
+                      <line x1="12" y1="8" x2="12" y2="12" />
+                      <line x1="12" y1="16" x2="12.01" y2="16" />
+                    </svg>
+                  </span>
+                </div>
+                <div id="pmStatFailed" class="policy-stat-value">0</div>
+              </article>
+
+              <article class="policy-stat-card">
+                <div class="policy-stat-top">
+                  <span class="policy-stat-label">Indexed Documents</span>
+                  <span class="policy-stat-dot policy-stat-dot--tangerine" aria-hidden="true">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <ellipse cx="12" cy="5" rx="8" ry="3" />
+                      <path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5" />
+                      <path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3" />
+                    </svg>
+                  </span>
+                </div>
+                <div id="pmStatIndexed" class="policy-stat-value">0</div>
+              </article>
+            </div>
+
+            <!-- Filter & View Mode Toolbar -->
+            <div class="card">
+              <div class="card-header">
+                <div class="toolbar-row">
+                  <input
+                    id="policySearchInput"
+                    type="search"
+                    class="filter-input"
+                    placeholder="Search title, code, category, department, file"
+                  />
+                  <div class="segmented" role="group" aria-label="Filter policies by status">
+                    <button type="button" class="seg-btn is-active" data-policy-filter="all">All</button>
+                    <button type="button" class="seg-btn" data-policy-filter="active">Active</button>
+                    <button type="button" class="seg-btn" data-policy-filter="processing">Processing</button>
+                    <button type="button" class="seg-btn" data-policy-filter="ready">Ready</button>
+                    <button type="button" class="seg-btn" data-policy-filter="failed">Failed</button>
+                  </div>
+                </div>
+                <div class="toolbar-row">
+                  <div class="segmented" role="group" aria-label="Switch layout view">
+                    <button type="button" class="seg-btn is-active" data-policy-view-mode="table">Table</button>
+                    <button type="button" class="seg-btn" data-policy-view-mode="cards">Cards</button>
+                  </div>
+                  <button type="button" id="refreshPoliciesBtn" class="btn-outline btn-sm">Refresh</button>
+                </div>
+              </div>
+
+              <div id="policiesTableContainer" class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Policy Name</th>
+                      <th>Category</th>
+                      <th>Version</th>
+                      <th>Upload Date</th>
+                      <th>Effective Date</th>
+                      <th>Uploaded By</th>
+                      <th>Processing Status</th>
+                      <th style="text-align: right;">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="policiesTableBody">
+                    <tr><td colspan="8" class="cell-muted">Loading policies...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Document Cards View -->
+            <div id="policiesCardsGrid" class="doc-cards-grid" hidden></div>
+          </section>
+
+          <!-- ============================================================
+               VIEW 3: UPLOAD NEW POLICY (Stage 3 Drag-and-Drop PDF Upload)
+               ============================================================ -->
+          <section id="view-upload-policy" class="hr-view" hidden>
+            <div class="view-head">
+              <div>
+                <h2 class="view-title">Upload New Policy</h2>
+                <p class="view-subtitle">
+                  Upload official company PDF policies to extract pages, preserve headings, and persist local vector embeddings.
+                </p>
+              </div>
+              <button type="button" class="btn-outline" data-jump-route="policies">
+                Back to Policy Management
+              </button>
+            </div>
+
+            <div class="upload-workspace-grid">
+              <!-- Left Column: Enterprise PDF Upload Form -->
+              <section class="card">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">Policy Document &amp; Metadata</h3>
+                    <p class="card-subtitle">
+                      Valid PDF files up to 20 MB. Duplicates are automatically detected via SHA-256 fingerprint.
+                    </p>
+                  </div>
+                </div>
+
+                <form id="policyUploadForm" novalidate>
+                  <input
+                    id="policyPdfInput"
+                    type="file"
+                    accept="application/pdf,.pdf"
+                    hidden
+                  />
+
+                  <div
+                    id="pdfDropzone"
+                    class="pdf-dropzone"
+                    role="button"
+                    tabindex="0"
+                    aria-label="Drop PDF file here or click to browse"
+                  >
+                    <div class="dropzone-icon" aria-hidden="true">
+                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <polyline points="17 8 12 3 7 8" />
+                        <line x1="12" y1="3" x2="12" y2="15" />
+                      </svg>
+                    </div>
+                    <div class="dropzone-title">Drag &amp; drop your Policy PDF here</div>
+                    <div class="dropzone-sub">
+                      or <strong>browse from your computer</strong> · PDF only · Max 20 MB
+                    </div>
+                  </div>
+
+                  <div id="selectedPdfBar" class="selected-file-bar" hidden>
+                    <div class="selected-file-info">
+                      <span id="selectedPdfName" class="selected-file-name"></span>
+                      <span id="selectedPdfSize" class="selected-file-size"></span>
+                    </div>
+                    <div class="action-group">
+                      <button type="button" id="replaceSelectedPdfBtn" class="btn-outline btn-sm">Replace</button>
+                      <button type="button" id="clearSelectedPdfBtn" class="btn-outline btn-sm">Remove</button>
+                    </div>
+                  </div>
+
+                  <div id="localPdfPreviewWrap" class="pdf-local-preview-wrap" hidden>
+                    <div class="pdf-local-preview-head">
+                      <span>Local PDF Preview (Before Upload)</span>
+                      <span id="localPdfPreviewMeta" class="cell-mono"></span>
+                    </div>
+                    <iframe
+                      id="localPdfPreviewFrame"
+                      class="pdf-local-preview-frame"
+                      title="Selected Policy PDF Preview"
+                    ></iframe>
+                  </div>
+
+                  <div id="pdfUploadTransferWrap" class="upload-transfer-box" hidden>
+                    <div class="pipeline-progress-head">
+                      <span style="font-size: 0.82rem; font-weight: 600; color: var(--pm-emerald-800);">Uploading PDF to PolicyMind AI...</span>
+                      <span id="pdfUploadTransferPct" class="cell-mono" style="font-weight: 700;">0%</span>
+                    </div>
+                    <div class="progress-track">
+                      <div id="pdfUploadTransferFill" class="progress-fill"></div>
+                    </div>
+                  </div>
+
+                  <div id="uploadFormError" class="pipeline-error-box" hidden></div>
+
+                  <div style="display: flex; flex-direction: column; gap: 14px; margin-top: 18px;">
+                    <div class="form-field">
+                      <label for="upPolicyTitle">Policy Title</label>
+                      <input
+                        id="upPolicyTitle"
+                        type="text"
+                        class="form-control"
+                        placeholder="e.g., Northstar Technologies Company Policy Handbook"
+                        required
+                      />
+                    </div>
+
+                    <div class="form-grid-2">
+                      <div class="form-field">
+                        <label for="upPolicyCategory">Policy Category</label>
+                        <select id="upPolicyCategory" class="form-control">
+                          <option value="Employee Handbook">Employee Handbook</option>
+                          <option value="Leave & PTO">Leave &amp; PTO</option>
+                          <option value="Remote & Hybrid Work">Remote &amp; Hybrid Work</option>
+                          <option value="Benefits & Compensation">Benefits &amp; Compensation</option>
+                          <option value="Information Security">Information Security</option>
+                          <option value="Code of Conduct">Code of Conduct</option>
+                          <option value="Expenses & Travel">Expenses &amp; Travel</option>
+                          <option value="General">General</option>
+                        </select>
+                      </div>
+
+                      <div class="form-field">
+                        <label for="upPolicyDepartment">Department</label>
+                        <input
+                          id="upPolicyDepartment"
+                          type="text"
+                          class="form-control"
+                          value="Company-Wide"
+                          placeholder="e.g., Company-Wide, HR, Engineering"
+                        />
+                      </div>
+                    </div>
+
+                    <div class="form-grid-2">
+                      <div class="form-field">
+                        <label for="upPolicyVersion">Version Number</label>
+                        <input
+                          id="upPolicyVersion"
+                          type="text"
+                          class="form-control"
+                          value="1.0"
+                          placeholder="e.g., 1.0, 2.1"
+                          required
+                        />
+                      </div>
+
+                      <div class="form-field">
+                        <label for="upPolicyEffectiveDate">Effective Date</label>
+                        <input id="upPolicyEffectiveDate" type="date" class="form-control" />
+                      </div>
+                    </div>
+
+                    <div class="form-field">
+                      <label for="upPolicyDescription">Description / Revision Summary</label>
+                      <textarea
+                        id="upPolicyDescription"
+                        class="textarea-control"
+                        placeholder="Summarize the scope of this policy, key updates, or employee eligibility notes..."
+                      ></textarea>
+                    </div>
+                  </div>
+
+                  <div class="form-actions">
+                    <button type="submit" id="uploadPolicySubmitBtn" class="btn-tangerine">
+                      Upload Policy PDF
+                    </button>
+                  </div>
+                </form>
+              </section>
+
+              <!-- Right Column: Live Processing Status & Storage Specs -->
+              <div style="display: flex; flex-direction: column; gap: 18px;">
+                <section class="card">
+                  <div class="card-header">
+                    <div>
+                      <h3 class="card-title">AI Knowledge Indexing Pipeline</h3>
+                      <p class="card-subtitle">Step 1: Upload PDF · Step 2: Click START AI TRAINING to index.</p>
+                    </div>
+                  </div>
+
+                  <div id="uploadPipelineIdle" class="empty-state" style="padding: 20px 10px;">
+                    <div class="empty-state-title">Ready for PDF Upload</div>
+                    <div class="empty-state-desc">
+                      Upload your company policy PDF on the left. Once saved, click <strong>START AI TRAINING</strong> to extract text, build overlapping chunks, generate local embeddings, and persist them into ChromaDB.
+                    </div>
+                  </div>
+
+                  <div id="uploadPipelineLive" hidden>
+                    <div style="font-weight: 600; color: var(--pm-ink-900); margin-bottom: 10px;" id="pipelineDocTitle"></div>
+                    <div class="pipeline-progress-head">
+                      <div id="pipelineStatusText"></div>
+                      <span id="pipelineProgressPct" class="cell-mono" style="font-weight: 700;">0%</span>
+                    </div>
+                    <div class="progress-track">
+                      <div id="pipelineProgressFill" class="progress-fill"></div>
+                    </div>
+                    <p id="pipelineMetricsLine" class="cell-muted" style="font-size: 0.8rem; margin: 10px 0 0;"></p>
+
+                    <div id="startAiTrainingBox" class="train-cta-box" hidden>
+                      <div class="train-cta-copy">
+                        <strong>PDF Validated &amp; Saved Locally</strong>
+                        <span>Start local RAG indexing to make this policy searchable for employees.</span>
+                      </div>
+                      <button type="button" id="startAiTrainingBtn" class="btn-train-hero">
+                        START AI TRAINING
+                      </button>
+                    </div>
+
+                    <div id="aiReadyStatusCard" class="ai-ready-card" hidden>
+                      <div class="ai-ready-banner">
+                        <span class="ai-ready-dot" aria-hidden="true"></span>
+                        <span>AI STATUS: READY</span>
+                      </div>
+                      <div class="ai-ready-grid">
+                        <div class="ai-ready-item">
+                          <span class="ai-ready-k">Uploaded Policy</span>
+                          <span id="readyPolicyName" class="ai-ready-v">—</span>
+                        </div>
+                        <div class="ai-ready-item">
+                          <span class="ai-ready-k">Active Version</span>
+                          <span id="readyPolicyVersion" class="ai-ready-v cell-mono">—</span>
+                        </div>
+                        <div class="ai-ready-item">
+                          <span class="ai-ready-k">Pages Processed</span>
+                          <span id="readyPagesCount" class="ai-ready-v cell-mono">0</span>
+                        </div>
+                        <div class="ai-ready-item">
+                          <span class="ai-ready-k">Indexed Chunks</span>
+                          <span id="readyChunksCount" class="ai-ready-v cell-mono">0</span>
+                        </div>
+                        <div class="ai-ready-item">
+                          <span class="ai-ready-k">Embedding Model</span>
+                          <span id="readyEmbeddingModel" class="ai-ready-v cell-mono">all-MiniLM-L6-v2</span>
+                        </div>
+                        <div class="ai-ready-item">
+                          <span class="ai-ready-k">Last Successful Indexing</span>
+                          <span id="readyIndexedAt" class="ai-ready-v">—</span>
+                        </div>
+                      </div>
+                      <p class="ai-ready-rag-note">
+                        <strong>How this works (RAG):</strong> PolicyMind AI does not retrain language model weights. Instead, it indexes your approved PDF chunks and local vector embeddings into persistent ChromaDB storage so the local Ollama assistant answers strictly from verified company policies.
+                      </p>
+                    </div>
+
+                    <ul id="pipelineStepsList" class="pipeline-steps"></ul>
+                    <div id="pipelineErrorBox" class="pipeline-error-box" hidden></div>
+                    <div id="pipelineResultActions" class="form-actions"></div>
+                  </div>
+                </section>
+
+                <section class="card">
+                  <div class="card-header">
+                    <div>
+                      <h3 class="card-title">One-Time Persistent Indexing</h3>
+                      <p class="card-subtitle">Indexed documents remain ready across server restarts.</p>
+                    </div>
+                  </div>
+                  <div class="pipeline-specs" style="grid-template-columns: 1fr;">
+                    <div class="spec-item">
+                      <span class="spec-label">Policy PDF Storage</span>
+                      <span id="uploadSpecDir" class="spec-value">storage/uploads/policies</span>
+                    </div>
+                    <div class="spec-item">
+                      <span class="spec-label">Persistent Vector Store</span>
+                      <span id="uploadSpecChroma" class="spec-value">storage/vector_db</span>
+                    </div>
+                    <div class="spec-item">
+                      <span class="spec-label">Local Embedding Model</span>
+                      <span id="uploadSpecEmbed" class="spec-value">all-MiniLM-L6-v2</span>
+                    </div>
+                  </div>
+                </section>
+              </div>
+            </div>
+          </section>
+
+          <!-- ============================================================
+               VIEW 4: POLICY VERSION HISTORY (Stage 4 Revision Governance)
+               ============================================================ -->
+          <section id="view-versions" class="hr-view" hidden>
+            <div class="view-head">
+              <div>
+                <h2 class="view-title">Policy Version History</h2>
+                <p class="view-subtitle">
+                  Audit every policy revision, compare versions side by side, download archived PDFs, and approve indexed revisions for employees.
+                </p>
+              </div>
+              <button type="button" class="btn-outline" data-jump-route="policies">
+                Manage Policies
+              </button>
+            </div>
+
+            <!-- Side-by-Side Version Comparison Bar -->
+            <div class="card">
+              <div class="compare-bar">
+                <div class="compare-bar-title">
+                  <strong>Compare Two Policy Versions</strong>
+                  <span class="cell-muted">Inspect section heading additions, removals, and page/chunk differences</span>
+                </div>
+                <div class="compare-bar-controls">
+                  <select id="compareLeftSelect" class="form-control" aria-label="Base version to compare">
+                    <option value="">Select baseline version...</option>
+                  </select>
+                  <span class="cell-muted" style="font-weight: 600;">vs</span>
+                  <select id="compareRightSelect" class="form-control" aria-label="Revised version to compare">
+                    <option value="">Select revised version...</option>
+                  </select>
+                  <button type="button" id="compareVersionsBtn" class="btn-emerald btn-sm">
+                    Compare Versions
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="toolbar-row">
+                  <select id="versionPolicyFilter" class="form-control" style="max-width: 220px;" aria-label="Filter by policy">
+                    <option value="">All Policies</option>
+                  </select>
+                  <input id="versionSearchInput" type="search" class="filter-input" placeholder="Search title, version, summary" />
+                  <div class="segmented" role="group" aria-label="Filter versions by status">
+                    <button type="button" class="seg-btn is-active" data-version-filter="all">All</button>
+                    <button type="button" class="seg-btn" data-version-filter="active">Active</button>
+                    <button type="button" class="seg-btn" data-version-filter="pending_approval">Pending Approval</button>
+                    <button type="button" class="seg-btn" data-version-filter="archived">Archived</button>
+                    <button type="button" class="seg-btn" data-version-filter="failed">Failed</button>
+                  </div>
+                </div>
+                <button type="button" id="refreshVersionsBtn" class="btn-outline btn-sm">Refresh</button>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Policy Name</th>
+                      <th>Version</th>
+                      <th>Upload Date</th>
+                      <th>Effective Date</th>
+                      <th>Approval Status</th>
+                      <th>Version &amp; Index Status</th>
+                      <th>Uploaded By</th>
+                      <th style="text-align: right;">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="versionsTableBody">
+                    <tr><td colspan="8" class="cell-muted">Loading policy version history...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- ============================================================
+               VIEW 5: EMPLOYEE MANAGEMENT (Individual Name/Password Accounts)
+               ============================================================ -->
+          <section id="view-employees" class="hr-view" hidden>
+            <div class="view-head">
+              <div>
+                <h2 class="view-title">Employee Management</h2>
+                <p class="view-subtitle">
+                  Create individual HR (<code>.hr</code>) and Employee (<code>.employee</code>) accounts, link verified Google emails for Google Sign-In, and control active access.
+                </p>
+              </div>
+              <button type="button" id="toggleAddEmployeeBtn" class="btn-tangerine">
+                Add Employee
+              </button>
+            </div>
+
+            <!-- Create Individual Account Form -->
+            <div id="createEmployeeCard" class="card" hidden>
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Create Individual Account</h3>
+                  <p class="card-subtitle">
+                    Usernames automatically follow <strong>name.employee</strong> for Employees and <strong>name.hr</strong> for HR Admins. Optionally link a verified Google email so the user can also sign in with <strong>Continue with Google</strong>.
+                  </p>
+                </div>
+                <button type="button" id="closeCreateEmployeeBtn" class="btn-outline btn-sm">Close</button>
+              </div>
+              <form id="createEmployeeForm" novalidate>
+                <div class="form-grid-3">
+                  <div class="form-field">
+                    <label for="empNewFullName">Full Name</label>
+                    <input id="empNewFullName" type="text" class="form-control" placeholder="e.g. Ravi Kumar" required />
+                  </div>
+                  <div class="form-field">
+                    <label for="empNewRole">Account Role</label>
+                    <select id="empNewRole" class="form-control">
+                      <option value="employee">Employee (.employee)</option>
+                      <option value="hr_admin">HR / Admin (.hr)</option>
+                    </select>
+                  </div>
+                  <div class="form-field" id="empLoginNameFieldGroup">
+                    <label for="empNewLoginName">Role Username</label>
+                    <input id="empNewLoginName" type="text" class="form-control" placeholder="e.g. ravi.employee" required />
+                    <span id="empLoginNameHint" class="cell-muted" style="font-size: 0.75rem;">
+                      Automatically formatted as <strong>name.employee</strong> for Employee or <strong>name.hr</strong> for HR Admin.
+                    </span>
+                  </div>
+                  <div class="form-field">
+                    <label for="empNewDept">Department</label>
+                    <input id="empNewDept" type="text" class="form-control" value="Operations" placeholder="e.g. Engineering, HR, Finance" required />
+                  </div>
+                  <div class="form-field">
+                    <label for="empNewEmail">Verified Google Email (Optional)</label>
+                    <input id="empNewEmail" type="email" class="form-control" placeholder="e.g. ravi@gmail.com" />
+                    <span id="empEmailHint" class="cell-muted" style="font-size: 0.75rem;">
+                      Optional — enables <strong>Continue with Google</strong> for this user (must be unique).
+                    </span>
+                  </div>
+                </div>
+                <div class="form-actions">
+                  <button type="submit" id="createEmployeeSubmitBtn" class="btn-tangerine">Create Account</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Employee Directory Live Summary -->
+            <div class="card">
+              <div class="kb-metrics-grid">
+                <div class="kb-metric">
+                  <span class="kb-metric-label">Total Employees</span>
+                  <span id="empStatTotal" class="kb-metric-value tabular-nums">0</span>
+                </div>
+                <div class="kb-metric">
+                  <span class="kb-metric-label">Active Employees</span>
+                  <span id="empStatActive" class="kb-metric-value tabular-nums">0</span>
+                </div>
+                <div class="kb-metric">
+                  <span class="kb-metric-label">Departments</span>
+                  <span id="empStatDepts" class="kb-metric-value tabular-nums">0</span>
+                </div>
+                <div class="kb-metric">
+                  <span class="kb-metric-label">HR Admins</span>
+                  <span id="empStatAdmins" class="kb-metric-value tabular-nums">0</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="toolbar-row">
+                  <input id="empSearchInput" type="search" class="filter-input" placeholder="Search by employee name, username, or Google email" />
+                  <select id="empDeptFilter" class="filter-input" aria-label="Filter employees by department" style="width: 190px;">
+                    <option value="all">All Departments</option>
+                  </select>
+                  <div class="segmented" role="group" aria-label="Filter directory by role">
+                    <button type="button" class="seg-btn is-active" data-emp-role="all">All</button>
+                    <button type="button" class="seg-btn" data-emp-role="employee">Employees</button>
+                    <button type="button" class="seg-btn" data-emp-role="hr_admin">HR / Admin</button>
+                  </div>
+                </div>
+                <button type="button" id="refreshEmployeesBtn" class="btn-outline btn-sm">Refresh</button>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Unique Username</th>
+                      <th>Employee Name &amp; Google Email</th>
+                      <th>Department</th>
+                      <th>Role</th>
+                      <th>Status</th>
+                      <th>Account Created</th>
+                      <th>Last Sign In</th>
+                      <th style="text-align: right;">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="employeesTableBody">
+                    <tr><td colspan="8" class="cell-muted">Loading directory...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- ============================================================
+               VIEW 6: AI KNOWLEDGE BASE
+               ============================================================ -->
+          <section id="view-knowledge-base" class="hr-view" hidden>
+            <div class="view-head">
+              <div>
+                <h2 class="view-title">AI Knowledge Base</h2>
+                <p class="view-subtitle">Monitor indexed policy documents, text chunks, and local vector indexing runs.</p>
+              </div>
+              <button type="button" id="refreshKbBtn" class="btn-outline">Refresh Status</button>
+            </div>
+
+            <div class="card">
+              <div class="kb-metrics-grid">
+                <div class="kb-metric">
+                  <span class="kb-metric-label">Indexed Documents</span>
+                  <span id="kbDetailDocs" class="kb-metric-value">0</span>
+                </div>
+                <div class="kb-metric">
+                  <span class="kb-metric-label">Indexed Chunks</span>
+                  <span id="kbDetailChunks" class="kb-metric-value">0</span>
+                </div>
+                <div class="kb-metric">
+                  <span class="kb-metric-label">Latest Indexing Status</span>
+                  <span id="kbDetailStatus" class="kb-metric-value">Idle</span>
+                </div>
+                <div class="kb-metric">
+                  <span class="kb-metric-label">Last Successful Sync</span>
+                  <span id="kbDetailLastTime" class="kb-metric-value">Not run yet</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Local AI Engine Diagnostics (Ollama + ChromaDB + Embeddings)</h3>
+                  <p class="card-subtitle">100% local open-source RAG runtime status optimised for Windows 11 (8 GB RAM).</p>
+                </div>
+              </div>
+              <div class="kb-metrics-grid" style="margin-bottom: 14px;">
+                <div class="kb-metric">
+                  <span class="kb-metric-label">Local Ollama LLM</span>
+                  <span id="diagOllamaStatus" class="kb-metric-value">Checking...</span>
+                </div>
+                <div class="kb-metric">
+                  <span class="kb-metric-label">Configured Model</span>
+                  <span id="diagOllamaModel" class="kb-metric-value">qwen2.5:1.5b</span>
+                </div>
+                <div class="kb-metric">
+                  <span class="kb-metric-label">Embedding Model</span>
+                  <span id="diagEmbeddingModel" class="kb-metric-value">all-MiniLM-L6-v2</span>
+                </div>
+                <div class="kb-metric">
+                  <span class="kb-metric-label">Active Vector Chunks</span>
+                  <span id="diagActiveVectors" class="kb-metric-value">0</span>
+                </div>
+              </div>
+              <div id="diagAlertsBox" aria-live="polite"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">HR Authorized Historical Policy Search</h3>
+                  <p class="card-subtitle">Search across active and archived policy versions for compliance review (employees only search active approved versions).</p>
+                </div>
+              </div>
+              <form id="hrHistoricalSearchForm" class="toolbar-row" style="margin-bottom: 14px;">
+                <input id="hrHistQueryInput" type="search" class="filter-input" placeholder="Search across active &amp; archived policies (e.g., PTO rollover, home office stipend)" required minlength="2" />
+                <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.85rem;color:var(--text-secondary);">
+                  <input id="hrHistIncludeArchived" type="checkbox" checked />
+                  Include archived versions
+                </label>
+                <button type="submit" class="btn-primary btn-sm">Search Knowledge Base</button>
+              </form>
+              <div id="hrHistResultsBox" class="cell-muted">Enter a policy topic above to inspect matching active or archived sections with page citations.</div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Indexing History</h3>
+                  <p class="card-subtitle">Execution logs recorded in SQLite during document vectorization.</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Run ID</th>
+                      <th>Status</th>
+                      <th>Documents</th>
+                      <th>Chunks</th>
+                      <th>Details</th>
+                      <th>Completed</th>
+                    </tr>
+                  </thead>
+                  <tbody id="kbRunsBody">
+                    <tr><td colspan="6" class="cell-muted">Loading indexing runs...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- ============================================================
+               VIEW 7: EMPLOYEE QUESTIONS
+               ============================================================ -->
+          <section id="view-questions" class="hr-view" hidden>
+            <div class="view-head">
+              <div>
+                <h2 class="view-title">Employee Questions</h2>
+                <p class="view-subtitle">Track policy inquiries from employees and review unanswered questions needing HR guidance.</p>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="toolbar-row">
+                  <input id="questionSearchInput" type="search" class="filter-input" placeholder="Search Employee ID, question, category" />
+                  <div class="segmented" role="group" aria-label="Filter questions by status">
+                    <button type="button" class="seg-btn is-active" data-question-status="all">All</button>
+                    <button type="button" class="seg-btn" data-question-status="unanswered">Unanswered</button>
+                    <button type="button" class="seg-btn" data-question-status="answered">Answered</button>
+                    <button type="button" class="seg-btn" data-question-status="needs_review">Needs Review</button>
+                  </div>
+                </div>
+                <button type="button" id="refreshQuestionsBtn" class="btn-outline btn-sm">Refresh</button>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Employee ID</th>
+                      <th>Question</th>
+                      <th>Category</th>
+                      <th>Date</th>
+                      <th>Answer Status</th>
+                      <th style="text-align: right;">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="questionsTableBody">
+                    <tr><td colspan="6" class="cell-muted">Loading questions...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- ============================================================
+               VIEW 8: USAGE ANALYTICS
+               ============================================================ -->
+          <section id="view-analytics" class="hr-view" hidden>
+            <div class="view-head">
+              <div>
+                <h2 class="view-title">Usage Analytics</h2>
+                <p class="view-subtitle">SQLite-backed trends for policy questions, category demand, and portal engagement.</p>
+              </div>
+              <div class="segmented" role="group" aria-label="Analytics timeframe">
+                <button type="button" class="seg-btn" data-analytics-days="7">7 Days</button>
+                <button type="button" class="seg-btn is-active" data-analytics-days="14">14 Days</button>
+                <button type="button" class="seg-btn" data-analytics-days="30">30 Days</button>
+              </div>
+            </div>
+
+            <div class="split-2">
+              <section class="card">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">Questions Over Time</h3>
+                    <p class="card-subtitle">Daily employee policy questions</p>
+                  </div>
+                </div>
+                <div id="analyticsChartQuestions" class="chart-box"></div>
+              </section>
+
+              <section class="card">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">Most Frequently Searched Categories</h3>
+                    <p class="card-subtitle">Policy topic distribution</p>
+                  </div>
+                </div>
+                <div id="analyticsChartCategories" class="chart-box"></div>
+              </section>
+            </div>
+
+            <section class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Employee &amp; Workspace Activity</h3>
+                  <p class="card-subtitle">Daily authentication events and policy queries recorded in SQLite</p>
+                </div>
+              </div>
+              <div id="analyticsChartActivity" class="chart-box"></div>
+            </section>
+          </section>
+
+          <!-- ============================================================
+               VIEW 9: ACTIVITY LOGS
+               ============================================================ -->
+          <section id="view-activity-logs" class="hr-view" hidden>
+            <div class="view-head">
+              <div>
+                <h2 class="view-title">Activity Logs</h2>
+                <p class="view-subtitle">Complete SQLite audit trail of logins, account actions, policy updates, and configuration changes.</p>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <input id="logsSearchInput" type="search" class="filter-input" placeholder="Search by account, event, detail" />
+                <button type="button" id="refreshLogsBtn" class="btn-outline btn-sm">Refresh</button>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Timestamp</th>
+                      <th>Account / Actor</th>
+                      <th>Event</th>
+                      <th>Detail</th>
+                      <th>IP Address</th>
+                    </tr>
+                  </thead>
+                  <tbody id="logsTableBody">
+                    <tr><td colspan="5" class="cell-muted">Loading activity logs...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- ============================================================
+               VIEW 10: SETTINGS
+               ============================================================ -->
+          <section id="view-settings" class="hr-view" hidden>
+            <div class="view-head">
+              <div>
+                <h2 class="view-title">Settings</h2>
+                <p class="view-subtitle">Manage organization settings, local AI model targets, and your HR Admin password.</p>
+              </div>
+            </div>
+
+            <div class="split-2">
+              <section class="card">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">Organization &amp; Local AI Configuration</h3>
+                    <p class="card-subtitle">Persisted directly in SQLite for Windows 11 local execution.</p>
+                  </div>
+                </div>
+                <form id="orgSettingsForm" novalidate>
+                  <div style="display: flex; flex-direction: column; gap: 14px;">
+                    <div class="form-field">
+                      <label for="setOrgName">Organization Name</label>
+                      <input id="setOrgName" type="text" class="form-control" required />
+                    </div>
+                    <div class="form-grid-2">
+                      <div class="form-field">
+                        <label for="setOllamaModel">Local Ollama Model</label>
+                        <input id="setOllamaModel" type="text" class="form-control" required />
+                      </div>
+                      <div class="form-field">
+                        <label for="setEmbeddingModel">Embedding Model</label>
+                        <input id="setEmbeddingModel" type="text" class="form-control" required />
+                      </div>
+                    </div>
+                    <div class="form-grid-2">
+                      <div class="form-field">
+                        <label for="setCitationMode">Answer Citation Mode</label>
+                        <select id="setCitationMode" class="form-control">
+                          <option value="strict">Strict (Policy Citations Required)</option>
+                          <option value="balanced">Balanced (Summary + Citations)</option>
+                        </select>
+                      </div>
+                      <div class="form-field">
+                        <label for="setSessionHours">Default Session Timeout (Hours)</label>
+                        <input id="setSessionHours" type="number" min="1" max="72" class="form-control" required />
+                      </div>
+                    </div>
+                  </div>
+                  <div class="form-actions">
+                    <button type="submit" id="saveSettingsBtn" class="btn-tangerine">Save Settings</button>
+                  </div>
+                </form>
+              </section>
+
+              <section class="card">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">Change HR Admin Password</h3>
+                    <p class="card-subtitle">Minimum 8 characters with uppercase, lowercase, and a number.</p>
+                  </div>
+                </div>
+                <form id="hrChangePasswordForm" novalidate>
+                  <div style="display: flex; flex-direction: column; gap: 14px;">
+                    <div class="form-field">
+                      <label for="hrCurrentPassword">Current Password</label>
+                      <input id="hrCurrentPassword" type="password" class="form-control" required />
+                    </div>
+                    <div class="form-field">
+                      <label for="hrNewPassword">New Password</label>
+                      <input id="hrNewPassword" type="password" class="form-control" required />
+                    </div>
+                  </div>
+                  <div class="form-actions">
+                    <button type="submit" id="hrChangePwBtn" class="btn-emerald">Update Password</button>
+                  </div>
+                </form>
+              </section>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- Shared Stage 3 Enterprise Modal (PDF Viewer / Details / Indexing Status) -->
+    <div id="policyModalBackdrop" class="pm-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="policyModalTitle" hidden>
+      <div id="policyModalDialog" class="pm-modal">
+        <div class="pm-modal-header">
+          <div>
+            <h3 id="policyModalTitle" class="pm-modal-title">Policy Document</h3>
+            <p id="policyModalSubtitle" class="card-subtitle"></p>
+          </div>
+          <button type="button" id="policyModalCloseBtn" class="btn-outline btn-sm" aria-label="Close modal">
+            Close
+          </button>
+        </div>
+        <div id="policyModalBody" class="pm-modal-body"></div>
+        <div id="policyModalFooter" class="pm-modal-footer"></div>
+      </div>
+    </div>
+
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/charts.js"></script>
+    <script src="/static/js/policy-manager.js"></script>
+    <script src="/static/js/hr-dashboard.js"></script>
+  </body>
+</html>
