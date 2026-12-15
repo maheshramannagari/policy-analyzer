@@ -20,6 +20,12 @@
   const alertIcon = document.getElementById('alertIcon');
   const alertMessage = document.getElementById('alertMessage');
 
+  const portalSelectView = document.getElementById('portalSelectView');
+  const selectHrPortalBtn = document.getElementById('selectHrPortalBtn');
+  const selectEmployeePortalBtn = document.getElementById('selectEmployeePortalBtn');
+  const backToPortalSelectBtn = document.getElementById('backToPortalSelectBtn');
+  const setupBackToPortalSelectBtn = document.getElementById('setupBackToPortalSelectBtn');
+
   const loginForm = document.getElementById('loginForm');
   const setupAdminForm = document.getElementById('setupAdminForm');
 
@@ -46,6 +52,7 @@
   const heroVisualImg = document.getElementById('heroVisualImg');
 
   let selectedLoginType = 'hr_admin';
+  let isSystemInitialized = true;
   let googleOAuthConfigured = false;
   let setupUsernameEdited = false;
   let activeOAuthPopup = null;
@@ -158,6 +165,20 @@
       submitText.textContent = isHr ? 'Continue with Username' : 'Continue';
     }
 
+    if (authKicker && authTitle && authSubtitle && !loginForm.hidden) {
+      if (isHr) {
+        authKicker.textContent = 'HR / Admin Portal';
+        authTitle.textContent = 'HR Login';
+        authSubtitle.textContent =
+          'Sign in with your registered HR username (.hr) or authorized Google account.';
+      } else {
+        authKicker.textContent = 'Employee Policy Portal';
+        authTitle.textContent = 'Employee Login';
+        authSubtitle.textContent =
+          'Enter your full name and department to access the PolicyMind AI chatbot directly.';
+      }
+    }
+
     if (googleSignInHint) {
       googleSignInHint.textContent = isHr
         ? 'Uses your HR-registered Google account to access the HR Dashboard.'
@@ -194,9 +215,41 @@
     }
   }
 
+  function openSelectedPortal(portalType) {
+    if (portalType === 'hr_admin') {
+      if (!isSystemInitialized) {
+        switchView('setup');
+        return;
+      }
+      selectedLoginType = 'hr_admin';
+      switchView('login');
+      return;
+    }
+    selectedLoginType = 'employee';
+    switchView('login');
+  }
+
+  if (selectHrPortalBtn) {
+    selectHrPortalBtn.addEventListener('click', () => openSelectedPortal('hr_admin'));
+  }
+  if (selectEmployeePortalBtn) {
+    selectEmployeePortalBtn.addEventListener('click', () => openSelectedPortal('employee'));
+  }
+  if (backToPortalSelectBtn) {
+    backToPortalSelectBtn.addEventListener('click', () => switchView('select'));
+  }
+  if (setupBackToPortalSelectBtn) {
+    setupBackToPortalSelectBtn.addEventListener('click', () => switchView('select'));
+  }
+
   document.querySelectorAll('[data-login-type]').forEach((tab) => {
     tab.addEventListener('click', () => {
-      setLoginType(tab.getAttribute('data-login-type'));
+      const targetType = tab.getAttribute('data-login-type');
+      if (targetType === 'hr_admin' && !isSystemInitialized) {
+        switchView('setup');
+        return;
+      }
+      setLoginType(targetType);
     });
   });
 
@@ -221,21 +274,22 @@
     clearAlert();
     cardLoading.hidden = true;
     authHeader.hidden = false;
+    if (portalSelectView) portalSelectView.hidden = view !== 'select';
     loginForm.hidden = view !== 'login';
     setupAdminForm.hidden = view !== 'setup';
 
-    if (view === 'login') {
-      authKicker.textContent = 'Role-Based Portal Sign In';
-      authTitle.textContent = 'Sign in to PolicyMind AI';
+    if (view === 'select') {
+      authKicker.textContent = 'Welcome to PolicyMind AI';
+      authTitle.textContent = 'Choose Your Login Portal';
       authSubtitle.textContent =
-        'Choose HR Login or Employee Login to enter your PolicyMind AI workspace.';
-      const urlRole = new URLSearchParams(window.location.search).get('role');
-      setLoginType(urlRole === 'employee' ? 'employee' : selectedLoginType);
+        'Select HR Login or Employee Login below to access your PolicyMind AI workspace.';
+    } else if (view === 'login') {
+      setLoginType(selectedLoginType);
     } else if (view === 'setup') {
       authKicker.textContent = 'First-Time Organization Setup';
       authTitle.textContent = 'Create Primary HR Admin';
       authSubtitle.textContent =
-        'No HR administrator exists yet. Register the primary HR account (.hr) to unlock PolicyMind AI.';
+        'No HR administrator exists yet. Register the primary HR account (.hr) to unlock the HR dashboard.';
       if (setupFullNameInput) setupFullNameInput.focus();
     }
   }
@@ -420,46 +474,50 @@
     setButtonLoading(setupSubmitBtn, true, 'Creating HR Admin...');
     try {
       const result = await api.setupInitialAdmin(payload);
+      isSystemInitialized = true;
       showAlert('success', 'HR Admin account created. Opening your HR dashboard...');
       window.location.href = result.redirect_url;
     } catch (err) {
       setButtonLoading(setupSubmitBtn, false);
       showAlert('error', err.message);
       if (err.status === 409) {
-        setTimeout(() => switchView('login'), 1200);
+        isSystemInitialized = true;
+        setTimeout(() => {
+          selectedLoginType = 'hr_admin';
+          switchView('login');
+        }, 1200);
       }
     }
   });
 
-  // Bootstrap page state: check setup status, Google OAuth status, and active session
+  // Bootstrap page state: always display the Main Login Selection (HR Login + Employee Login)
+  // immediately without auto-redirecting to HR Login or any dashboard.
   async function init() {
     try {
       const [status, googleStatus] = await Promise.all([
         api.getSetupStatus(),
         api.getGoogleAuthStatus().catch(() => ({ configured: false })),
       ]);
+      isSystemInitialized = Boolean(status && status.initialized);
       googleOAuthConfigured = Boolean(googleStatus && googleStatus.configured);
 
-      if (!status.initialized) {
-        switchView('setup');
+      const urlRole = (new URLSearchParams(window.location.search).get('role') || '')
+        .trim()
+        .toLowerCase();
+      if (urlRole === 'employee') {
+        openSelectedPortal('employee');
+        return;
+      }
+      if (urlRole === 'hr' || urlRole === 'hr_admin') {
+        openSelectedPortal('hr_admin');
         return;
       }
 
-      try {
-        const me = await api.getCurrentUser();
-        if (me && me.redirect_url) {
-          window.location.href = me.redirect_url;
-          return;
-        }
-      } catch (_unauth) {
-        // Expected when not signed in
-      }
-
-      switchView('login');
+      switchView('select');
     } catch (_err) {
       cardLoading.hidden = true;
       authHeader.hidden = false;
-      loginForm.hidden = false;
+      if (portalSelectView) portalSelectView.hidden = false;
       showAlert('error', 'Unable to connect to the PolicyMind AI backend. Please verify the server is running.');
     }
   }

@@ -43,6 +43,7 @@ import {
   retrieveAuthorizedPolicyChunks,
   retrieveHrHistoricalChunks,
   stripInternalFieldsForEmployee,
+  syncActiveKnowledgeBase,
   synthesizeExtractiveAnswerFromChunks,
   type RagAuthUser,
 } from './server/ragEngine.ts';
@@ -791,6 +792,14 @@ function extractSessionToken(req: Request): { token: string | null; fromCookie: 
   return { token: null, fromCookie: false };
 }
 
+function revokeExistingSessionFromRequest(req: Request): void {
+  const { token } = extractSessionToken(req);
+  if (!token) return;
+  db.prepare(
+    "UPDATE sessions SET revoked_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now') WHERE token_hash = ? AND revoked_at IS NULL"
+  ).run(hashToken(token));
+}
+
 function resolveUserFromToken(token: string): AuthenticatedUser | null {
   const tokenHash = hashToken(token);
   const row = db
@@ -973,6 +982,7 @@ app.post('/api/auth/setup-admin', (req, res) => {
         );
 
       userId = Number(info.lastInsertRowid);
+      revokeExistingSessionFromRequest(req);
       db.prepare(
         `
         INSERT INTO sessions (user_id, token_hash, remember_me, user_agent, ip_address, expires_at)
@@ -1143,6 +1153,7 @@ app.post('/api/auth/login', (req, res) => {
   const ttlHours = rememberMe ? REMEMBER_ME_TTL_HOURS : SESSION_TTL_HOURS;
   const expiresAt = isoUtc(new Date(Date.now() + ttlHours * 3600 * 1000));
   const nowIso = isoUtc();
+  revokeExistingSessionFromRequest(req);
 
   db.prepare(
     `
@@ -1372,6 +1383,7 @@ app.post('/api/auth/employee-login', (req, res) => {
         );
       }
 
+      revokeExistingSessionFromRequest(req);
       db.prepare(
         `
         INSERT INTO sessions (user_id, token_hash, remember_me, user_agent, ip_address, expires_at)
@@ -1550,6 +1562,7 @@ const handleGoogleOAuthCallback = async (req: Request, res: Response): Promise<v
     const ttlHours = stateRecord.rememberMe ? REMEMBER_ME_TTL_HOURS : SESSION_TTL_HOURS;
     const expiresAt = isoUtc(new Date(Date.now() + ttlHours * 3600 * 1000));
     const nowIso = isoUtc();
+    revokeExistingSessionFromRequest(req);
 
     db.prepare(
       `
@@ -1634,18 +1647,39 @@ app.get('/api/auth/me', requireAuth, (req: AuthedRequest, res) => {
   });
 });
 
-app.post('/api/auth/logout', requireAuth, (req: AuthedRequest, res) => {
-  const { token } = extractSessionToken(req);
+app.post('/api/auth/logout', (req: AuthedRequest, res) => {
+  const { token, fromCookie } = extractSessionToken(req);
+  if (fromCookie && req.headers['x-requested-with'] !== 'PolicyMind-Client') {
+    res.status(403).json({ detail: 'Missing required security header for session request.' });
+    return;
+  }
+
   if (token) {
+    const tokenHash = hashToken(token);
+    const owner = db
+      .prepare(
+        `
+        SELECT u.username, u.login_name
+        FROM sessions s
+        INNER JOIN users u ON u.id = s.user_id
+        WHERE s.token_hash = ?
+        LIMIT 1
+        `
+      )
+      .get(tokenHash) as { username?: string; login_name?: string } | undefined;
+
     db.prepare(
-      "UPDATE sessions SET revoked_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now') WHERE token_hash = ?"
-    ).run(hashToken(token));
-    db.prepare(
-      'INSERT INTO auth_audit_logs (company_id, event_type, ip_address, detail) VALUES (?, ?, ?, ?)'
-    ).run(req.user!.username, 'logout', clientIp(req), 'User signed out');
+      "UPDATE sessions SET revoked_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now') WHERE token_hash = ? AND revoked_at IS NULL"
+    ).run(tokenHash);
+
+    if (owner) {
+      db.prepare(
+        'INSERT INTO auth_audit_logs (company_id, event_type, ip_address, detail) VALUES (?, ?, ?, ?)'
+      ).run(String(owner.username || owner.login_name || 'user'), 'logout', clientIp(req), 'User signed out');
+    }
   }
   clearSessionCookie(res, req);
-  res.json({ message: 'You have been signed out.' });
+  res.json({ message: 'You have been signed out.', redirect_url: '/' });
 });
 
 app.post('/api/auth/change-password', requireAuth, (req: AuthedRequest, res) => {
@@ -2535,6 +2569,8 @@ async function processPolicyDocumentAsync(policyId: number): Promise<void> {
         `
         UPDATE policies
         SET
+          active_version_id = COALESCE(?, active_version_id),
+          status = 'active',
           page_count = ?,
           chunk_count = ?,
           is_indexed = 1,
@@ -2545,13 +2581,15 @@ async function processPolicyDocumentAsync(policyId: number): Promise<void> {
           updated_at = ?
         WHERE id = ?
         `
-      ).run(pages.length, chunks.length, completedAt, completedAt, policyId);
+      ).run(versionId || null, pages.length, chunks.length, completedAt, completedAt, policyId);
 
       if (versionId) {
         db.prepare(
           `
           UPDATE policy_versions
           SET
+            status = 'active',
+            approval_status = 'approved',
             page_count = ?,
             chunk_count = ?,
             processing_status = 'ready',
@@ -2561,6 +2599,7 @@ async function processPolicyDocumentAsync(policyId: number): Promise<void> {
           WHERE id = ?
           `
         ).run(pages.length, chunks.length, completedAt, versionId);
+        setActivePolicyVersionVectors(CHROMA_DIR, policyId, versionId);
       }
 
       db.prepare(
@@ -2745,15 +2784,46 @@ async function processPolicyVersionAsync(versionId: number): Promise<void> {
         `
       ).run(pages.length, chunks.length, completedAt, versionId);
 
-      if (isActiveVersion) {
+      const parentState = db
+        .prepare('SELECT active_version_id, is_indexed FROM policies WHERE id = ?')
+        .get(versionRow.policy_id) as { active_version_id: number | null; is_indexed: number } | undefined;
+      const shouldActivateParent =
+        isActiveVersion ||
+        (parentState && Number(parentState.is_indexed || 0) === 0 && (!parentState.active_version_id || Number(parentState.active_version_id) === versionId));
+
+      if (shouldActivateParent) {
+        db.prepare(
+          `
+          UPDATE policy_versions
+          SET status = 'active', approval_status = 'approved'
+          WHERE id = ?
+          `
+        ).run(versionId);
+        db.prepare(
+          `
+          UPDATE policy_chunks
+          SET is_active_version = CASE WHEN version_id = ? THEN 1 ELSE 0 END
+          WHERE policy_id = ?
+          `
+        ).run(versionId, versionRow.policy_id);
         db.prepare(
           `
           UPDATE policies
-          SET page_count = ?, chunk_count = ?, is_indexed = 1, processing_status = 'ready',
+          SET active_version_id = ?, current_version = ?, status = 'active',
+              page_count = ?, chunk_count = ?, is_indexed = 1, processing_status = 'ready',
               processing_progress = 100, processing_error = NULL, indexed_at = ?, updated_at = ?
-          WHERE id = ? AND active_version_id = ?
+          WHERE id = ?
           `
-        ).run(pages.length, chunks.length, completedAt, completedAt, versionRow.policy_id, versionId);
+        ).run(
+          versionId,
+          versionRow.version,
+          pages.length,
+          chunks.length,
+          completedAt,
+          completedAt,
+          versionRow.policy_id
+        );
+        setActivePolicyVersionVectors(CHROMA_DIR, versionRow.policy_id, versionId);
       }
 
       db.prepare(
@@ -4236,6 +4306,7 @@ function toRagUser(req: AuthedRequest): RagAuthUser {
 }
 
 app.get('/api/ai/health', requireAuth, async (req: AuthedRequest, res) => {
+  syncActiveKnowledgeBase(db, CHROMA_DIR);
   const isHr = req.user!.role === 'hr_admin';
   const cfg = getRuntimeAiSettings(db);
   const ollama = await checkOllamaHealth(cfg.ollama_model, cfg.ollama_base_url);
@@ -4317,6 +4388,7 @@ app.get('/api/ai/health', requireAuth, async (req: AuthedRequest, res) => {
 });
 
 app.get('/api/ai/knowledge-base/status', requireHrAdmin, (_req, res) => {
+  syncActiveKnowledgeBase(db, CHROMA_DIR);
   const cfg = getRuntimeAiSettings(db);
   const vectorStore = checkVectorStoreHealth(CHROMA_DIR);
   const policies = db
@@ -4464,6 +4536,7 @@ app.post('/api/ai/ask', requireAuth, async (req: AuthedRequest, res) => {
   try {
     const user = toRagUser(req);
     const cfg = getRuntimeAiSettings(db);
+    syncActiveKnowledgeBase(db, CHROMA_DIR);
     const conv = createOrGetConversation(db, user.id, conversationId, question);
     const { rewrittenQuery, usedFollowupContext } = contextualizeFollowupQuestion(question, conv.history);
 
@@ -5098,19 +5171,15 @@ app.put('/api/hr/settings', requireHrAdmin, (req: AuthedRequest, res) => {
 // Role-Guarded HTML5 Page Routes
 // ============================================================================
 
-app.get(['/', '/login'], (req, res) => {
-  const user = getOptionalUser(req);
-  if (user) {
-    res.redirect(302, dashboardUrlForRole(user.role));
-    return;
-  }
+app.get(['/', '/login'], (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
   res.sendFile(path.join(FRONTEND_DIR, 'pages', 'login.html'));
 });
 
 app.get('/hr-dashboard', (req, res) => {
   const user = getOptionalUser(req);
   if (!user) {
-    res.redirect(302, '/login');
+    res.redirect(302, '/');
     return;
   }
   if (user.role !== 'hr_admin') {
@@ -5123,11 +5192,13 @@ app.get('/hr-dashboard', (req, res) => {
 app.get(['/employee-dashboard', '/employee-chat'], (req, res) => {
   const user = getOptionalUser(req);
   if (!user) {
-    res.redirect(302, '/login');
+    res.redirect(302, '/');
     return;
   }
   res.sendFile(path.join(FRONTEND_DIR, 'pages', 'employee-dashboard.html'));
 });
+
+syncActiveKnowledgeBase(db, CHROMA_DIR);
 
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`PolicyMind AI listening on http://0.0.0.0:${PORT}`);

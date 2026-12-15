@@ -208,6 +208,16 @@ def _dashboard_url_for_role(role: str) -> str:
     return "/hr-dashboard" if role == "hr_admin" else "/employee-dashboard"
 
 
+def _revoke_existing_session(conn: sqlite3.Connection, request: Request) -> None:
+    """Revoke any existing session cookie so switching between HR and Employee login is clean."""
+    existing_token, _ = extract_session_token(request)
+    if existing_token:
+        conn.execute(
+            "UPDATE sessions SET revoked_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now') WHERE token_hash = ? AND revoked_at IS NULL",
+            (hash_token(existing_token),),
+        )
+
+
 @router.get("/setup-status")
 def get_setup_status() -> dict[str, bool]:
     """Check whether an initial HR Admin account has already been configured."""
@@ -288,6 +298,7 @@ def setup_initial_admin(
                 detail="An account with this username or Google email is already registered.",
             )
 
+        _revoke_existing_session(conn, request)
         raw_token = generate_session_token()
         expires_at = session_expiry_iso(
             remember_me=False,
@@ -447,6 +458,7 @@ def login(
             remember_hours=settings.REMEMBER_ME_TTL_HOURS,
         )
         now_iso = iso_utc(utc_now())
+        _revoke_existing_session(conn, request)
 
         conn.execute(
             """
@@ -642,6 +654,7 @@ def employee_login(
                 ),
             )
 
+        _revoke_existing_session(conn, request)
         conn.execute(
             """
             INSERT INTO sessions (user_id, token_hash, remember_me, user_agent, ip_address, expires_at)
@@ -996,23 +1009,40 @@ def get_me(user: dict[str, Any] = Depends(get_current_user)) -> dict[str, Any]:
 def logout(
     request: Request,
     response: Response,
-    user: dict[str, Any] = Depends(get_current_user),
 ) -> dict[str, str]:
-    """Revoke the active session in SQLite and clear the session cookie."""
-    token, _ = extract_session_token(request)
+    """Revoke any active session in SQLite and clear the session cookie cleanly."""
+    token, from_cookie = extract_session_token(request)
+    if from_cookie and request.headers.get("x-requested-with") != "PolicyMind-Client":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Missing required security header for session request.",
+        )
+
     if token:
         with db_session() as conn:
+            row = conn.execute(
+                """
+                SELECT u.username, u.login_name
+                FROM sessions s
+                INNER JOIN users u ON u.id = s.user_id
+                WHERE s.token_hash = ?
+                LIMIT 1
+                """,
+                (hash_token(token),),
+            ).fetchone()
             conn.execute(
-                "UPDATE sessions SET revoked_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now') WHERE token_hash = ?",
+                "UPDATE sessions SET revoked_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now') WHERE token_hash = ? AND revoked_at IS NULL",
                 (hash_token(token),),
             )
-            conn.execute(
-                "INSERT INTO auth_audit_logs (company_id, event_type, ip_address, detail) VALUES (?, ?, ?, ?)",
-                (user["login_name"], "logout", _client_ip(request), "User signed out"),
-            )
+            if row:
+                actor = row["username"] or row["login_name"] or "user"
+                conn.execute(
+                    "INSERT INTO auth_audit_logs (company_id, event_type, ip_address, detail) VALUES (?, ?, ?, ?)",
+                    (actor, "logout", _client_ip(request), "User signed out"),
+                )
 
     _clear_session_cookie(response, request)
-    return {"message": "You have been signed out."}
+    return {"message": "You have been signed out.", "redirect_url": "/"}
 
 
 @router.post("/change-password")

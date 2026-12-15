@@ -1485,7 +1485,7 @@
     try {
       await api.logout();
     } finally {
-      window.location.href = '/login';
+      window.location.href = '/';
     }
   }
 

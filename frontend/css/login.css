@@ -348,6 +348,208 @@ body.login-body {
   display: none;
 }
 
+/* Main Login Selection Screen (HR Login + Employee Login) */
+.portal-select-view {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.portal-select-view[hidden] {
+  display: none;
+}
+
+.portal-choice-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.portal-choice-card {
+  width: 100%;
+  min-height: 94px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 18px;
+  border-radius: 16px;
+  border: 1.5px solid var(--pm-border-strong);
+  background: linear-gradient(180deg, #ffffff 0%, #fbfdfc 100%);
+  color: var(--pm-ink-900);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 4px 14px -8px rgba(15, 35, 29, 0.14);
+  transition:
+    border-color 220ms var(--pm-ease-out),
+    background 220ms var(--pm-ease-out),
+    box-shadow 220ms var(--pm-ease-out),
+    transform 220ms var(--pm-ease-out);
+}
+
+.portal-choice-card--hr:hover {
+  border-color: #0284c7;
+  background: linear-gradient(135deg, #f2fbfc 0%, #f5f9ff 100%);
+  box-shadow: 0 16px 32px -16px rgba(2, 132, 199, 0.42);
+  transform: translateY(-2px);
+}
+
+.portal-choice-card--employee:hover {
+  border-color: #f97316;
+  background: linear-gradient(135deg, #fffaf2 0%, #fff6eb 100%);
+  box-shadow: 0 16px 32px -16px rgba(234, 88, 12, 0.42);
+  transform: translateY(-2px);
+}
+
+.portal-choice-card:active {
+  transform: translateY(0);
+}
+
+.portal-choice-card:focus-visible {
+  outline: 2px solid var(--pm-emerald-700);
+  outline-offset: 2px;
+}
+
+.portal-choice-icon {
+  position: relative;
+  overflow: hidden;
+  width: 58px;
+  height: 58px;
+  border-radius: 15px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  transition:
+    transform 240ms var(--pm-ease-out),
+    box-shadow 240ms var(--pm-ease-out),
+    filter 240ms var(--pm-ease-out);
+}
+
+.portal-choice-icon::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0) 56%);
+  pointer-events: none;
+  transition: opacity 240ms ease;
+}
+
+.portal-icon-svg {
+  position: relative;
+  z-index: 1;
+  width: 40px;
+  height: 40px;
+  display: block;
+  filter: drop-shadow(0 2px 4px rgba(10, 28, 42, 0.18));
+  transition: transform 240ms var(--pm-ease-out);
+}
+
+.portal-choice-icon--hr {
+  background: linear-gradient(135deg, #14b8a6 0%, #0284c7 54%, #1d4ed8 100%);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 10px 22px -8px rgba(2, 132, 199, 0.56);
+}
+
+.portal-choice-icon--employee {
+  background: linear-gradient(135deg, #fbbf24 0%, #f97316 54%, #ea580c 100%);
+  border: 1px solid rgba(255, 255, 255, 0.36);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.44),
+    0 10px 22px -8px rgba(234, 88, 12, 0.54);
+}
+
+.portal-choice-card:hover .portal-choice-icon {
+  transform: scale(1.06) translateY(-1px);
+}
+
+.portal-choice-card--hr:hover .portal-choice-icon--hr {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 14px 26px -8px rgba(2, 132, 199, 0.68);
+}
+
+.portal-choice-card--employee:hover .portal-choice-icon--employee {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.52),
+    0 14px 26px -8px rgba(234, 88, 12, 0.66);
+}
+
+.portal-choice-card:hover .portal-icon-svg {
+  transform: scale(1.04);
+}
+
+.portal-choice-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.portal-choice-title {
+  font-family: var(--pm-font-display);
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--pm-ink-900);
+  letter-spacing: -0.015em;
+}
+
+.portal-choice-desc {
+  font-size: 0.83rem;
+  line-height: 1.45;
+  color: var(--pm-ink-500);
+}
+
+.portal-choice-arrow {
+  flex-shrink: 0;
+  color: var(--pm-ink-400);
+  display: grid;
+  place-items: center;
+  transition: transform var(--pm-duration-fast) ease, color var(--pm-duration-fast) ease;
+}
+
+.portal-choice-card--hr:hover .portal-choice-arrow {
+  color: #0284c7;
+  transform: translateX(3px);
+}
+
+.portal-choice-card--employee:hover .portal-choice-arrow {
+  color: #ea580c;
+  transform: translateX(3px);
+}
+
+.portal-select-note {
+  margin: 2px 0 0 0;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--pm-ink-500);
+  text-align: center;
+}
+
+.back-to-select-btn {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px 5px 6px;
+  border: 1px solid transparent;
+  border-radius: var(--pm-radius-sm);
+  background: transparent;
+  color: var(--pm-emerald-700);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: -6px;
+  margin-bottom: -4px;
+  transition: background-color var(--pm-duration-fast) ease, color var(--pm-duration-fast) ease;
+}
+
+.back-to-select-btn:hover {
+  background: var(--pm-emerald-50);
+  color: var(--pm-emerald-800);
+}
+
 /* Two-Mode Login Tabs (HR Login / Employee Login) */
 .login-type-tabs {
   display: grid;
@@ -902,6 +1104,23 @@ body.login-body {
   .auth-card {
     padding: 24px 20px;
     border-radius: var(--pm-radius-lg);
+  }
+
+  .portal-choice-card {
+    padding: 15px 14px;
+    gap: 13px;
+    min-height: 84px;
+  }
+
+  .portal-choice-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 13px;
+  }
+
+  .portal-icon-svg {
+    width: 34px;
+    height: 34px;
   }
 
   .auth-card-footer {

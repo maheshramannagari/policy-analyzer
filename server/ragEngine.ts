@@ -17,7 +17,10 @@ import type { DatabaseSync } from 'node:sqlite';
 import {
   generateLocalEmbedding,
   queryActivePolicyVectors,
+  setActivePolicyVersionVectors,
+  upsertPolicyVectors,
   type ActiveRetrievalHit,
+  type PolicyTextChunk,
 } from './pdfPipeline.ts';
 
 export const FALLBACK_NO_INFO =
@@ -523,6 +526,212 @@ export function resolveAuthorizedActiveVersions(
   return allowed;
 }
 
+/**
+ * Reconcile SQLite policy/version status with the persistent local vector store so
+ * any HR-trained active policy stored in SQLite is always immediately searchable by
+ * the Employee AI Chatbot (even after restarts or cross-process runs).
+ */
+export function syncActiveKnowledgeBase(
+  db: DatabaseSync,
+  vectorDir: string
+): { repairedPolicies: number; syncedVersions: number } {
+  let repairedPolicies = 0;
+  let syncedVersions = 0;
+
+  // 1. Repair any policy whose active approved version is already ready with chunks
+  //    but whose parent policies row drifted (e.g., active_version_id NULL or is_indexed=0).
+  const readyActiveVersions = db
+    .prepare(
+      `
+      SELECT
+        pv.id AS version_id,
+        pv.policy_id,
+        pv.version,
+        pv.page_count,
+        pv.chunk_count,
+        pv.indexed_at,
+        p.active_version_id,
+        p.status AS policy_status,
+        p.is_indexed AS policy_is_indexed,
+        p.processing_status AS policy_proc_status,
+        p.chunk_count AS policy_chunk_count
+      FROM policy_versions pv
+      INNER JOIN policies p ON p.id = pv.policy_id
+      WHERE pv.status = 'active'
+        AND pv.approval_status = 'approved'
+        AND pv.processing_status = 'ready'
+        AND pv.chunk_count > 0
+      ORDER BY pv.id DESC
+      `
+    )
+    .all() as Array<Record<string, unknown>>;
+
+  const nowIso = new Date().toISOString();
+  const seenPolicies = new Set<number>();
+
+  for (const row of readyActiveVersions) {
+    const policyId = Number(row.policy_id);
+    if (seenPolicies.has(policyId)) continue;
+    seenPolicies.add(policyId);
+
+    const versionId = Number(row.version_id);
+    const needsPolicySync =
+      Number(row.active_version_id || 0) !== versionId ||
+      String(row.policy_status || '') !== 'active' ||
+      Number(row.policy_is_indexed || 0) !== 1 ||
+      String(row.policy_proc_status || '') !== 'ready' ||
+      Number(row.policy_chunk_count || 0) <= 0;
+
+    if (needsPolicySync) {
+      db.prepare(
+        `
+        UPDATE policies
+        SET
+          active_version_id = ?,
+          current_version = ?,
+          status = 'active',
+          is_indexed = 1,
+          processing_status = 'ready',
+          processing_progress = 100,
+          processing_error = NULL,
+          page_count = ?,
+          chunk_count = ?,
+          indexed_at = COALESCE(indexed_at, ?),
+          updated_at = ?
+        WHERE id = ?
+        `
+      ).run(
+        versionId,
+        String(row.version || '1.0'),
+        Number(row.page_count || 0),
+        Number(row.chunk_count || 0),
+        String(row.indexed_at || nowIso),
+        nowIso,
+        policyId
+      );
+      db.prepare(
+        `
+        UPDATE policy_chunks
+        SET is_active_version = CASE WHEN version_id = ? OR version_id IS NULL THEN 1 ELSE 0 END,
+            version_id = COALESCE(version_id, ?)
+        WHERE policy_id = ?
+        `
+      ).run(versionId, versionId, policyId);
+      repairedPolicies += 1;
+    }
+  }
+
+  // 2. Verify all active ready SQLite policy versions are present & active in policymind_vectors.json
+  const activePolicies = db
+    .prepare(
+      `
+      SELECT
+        p.id AS policy_id,
+        p.policy_code,
+        p.title AS policy_title,
+        p.category,
+        p.department,
+        pv.id AS version_id,
+        pv.version
+      FROM policies p
+      INNER JOIN policy_versions pv ON pv.id = p.active_version_id
+      WHERE p.status = 'active'
+        AND p.is_indexed = 1
+        AND p.processing_status = 'ready'
+        AND p.chunk_count > 0
+        AND pv.status = 'active'
+        AND pv.approval_status = 'approved'
+        AND pv.processing_status = 'ready'
+      `
+    )
+    .all() as Array<{
+      policy_id: number;
+      policy_code: string;
+      policy_title: string;
+      category: string;
+      department: string;
+      version_id: number;
+      version: string;
+    }>;
+
+  if (activePolicies.length === 0) {
+    return { repairedPolicies, syncedVersions };
+  }
+
+  const vectorFilePath = path.join(vectorDir, 'policymind_vectors.json');
+  const activeVectorCounts = new Map<number, number>();
+  if (fs.existsSync(vectorFilePath)) {
+    try {
+      const parsed = JSON.parse(fs.readFileSync(vectorFilePath, 'utf8')) as {
+        records?: Array<{ version_id?: number; is_active?: boolean }>;
+      };
+      for (const rec of parsed.records || []) {
+        if (rec && rec.is_active && rec.version_id) {
+          const vid = Number(rec.version_id);
+          activeVectorCounts.set(vid, (activeVectorCounts.get(vid) || 0) + 1);
+        }
+      }
+    } catch {
+      // Corrupt or unreadable vector file will be rebuilt cleanly from SQLite chunks below
+    }
+  }
+
+  for (const pol of activePolicies) {
+    if ((activeVectorCounts.get(pol.version_id) || 0) > 0) continue;
+
+    const sqlChunks = db
+      .prepare(
+        `
+        SELECT chunk_index, page_number, section_heading, content, token_estimate, vector_id
+        FROM policy_chunks
+        WHERE policy_id = ?
+          AND (version_id = ? OR is_active_version = 1)
+        ORDER BY chunk_index ASC
+        `
+      )
+      .all(pol.policy_id, pol.version_id) as Array<{
+        chunk_index: number;
+        page_number: number;
+        section_heading: string | null;
+        content: string;
+        token_estimate: number;
+        vector_id: string;
+      }>;
+
+    if (sqlChunks.length === 0) continue;
+
+    const mappedChunks: PolicyTextChunk[] = sqlChunks.map((c) => ({
+      chunk_index: Number(c.chunk_index || 0),
+      page_number: Number(c.page_number || 1),
+      section_heading: String(c.section_heading || 'General Policy Overview'),
+      content: String(c.content || ''),
+      token_estimate: Number(c.token_estimate || 1),
+      vector_id: String(c.vector_id || `policy_${pol.policy_id}_ver_${pol.version_id}_chunk_${c.chunk_index}`),
+    }));
+    const embeddings = mappedChunks.map((c) => generateLocalEmbedding(c.content, 384));
+
+    upsertPolicyVectors(
+      vectorDir,
+      {
+        policy_id: pol.policy_id,
+        version_id: pol.version_id,
+        is_active: true,
+        policy_code: pol.policy_code,
+        policy_title: pol.policy_title,
+        category: pol.category,
+        department: pol.department,
+        version: pol.version,
+      },
+      mappedChunks,
+      embeddings
+    );
+    setActivePolicyVersionVectors(vectorDir, pol.policy_id, pol.version_id);
+    syncedVersions += 1;
+  }
+
+  return { repairedPolicies, syncedVersions };
+}
+
 export function retrieveAuthorizedPolicyChunks(
   db: DatabaseSync,
   vectorDir: string,
@@ -533,14 +742,24 @@ export function retrieveAuthorizedPolicyChunks(
 ): { chunks: RankedPolicyChunk[]; authorizedPolicyCount: number; queryTerms: string[] } {
   const k = Math.max(1, Math.min(12, Math.floor(topK)));
   const minRelevance = Number(process.env.RAG_MIN_RELEVANCE || 0.24);
-  const authorizedMap = resolveAuthorizedActiveVersions(db, user, policyId);
+  let authorizedMap = resolveAuthorizedActiveVersions(db, user, policyId);
 
   if (authorizedMap.size === 0) {
-    return { chunks: [], authorizedPolicyCount: 0, queryTerms: extractQueryTerms(queryText) };
+    // Attempt self-healing reconciliation in case an active policy version is ready in SQLite
+    syncActiveKnowledgeBase(db, vectorDir);
+    authorizedMap = resolveAuthorizedActiveVersions(db, user, policyId);
+    if (authorizedMap.size === 0) {
+      return { chunks: [], authorizedPolicyCount: 0, queryTerms: extractQueryTerms(queryText) };
+    }
   }
 
   const allowedIds = new Set<number>(authorizedMap.keys());
-  const rawHits = queryActivePolicyVectors(vectorDir, queryText, Math.max(k * 3, 15), allowedIds);
+  let rawHits = queryActivePolicyVectors(vectorDir, queryText, Math.max(k * 3, 15), allowedIds);
+  if (rawHits.length === 0) {
+    // Rebuild missing/stale active vectors from persisted SQLite policy_chunks
+    syncActiveKnowledgeBase(db, vectorDir);
+    rawHits = queryActivePolicyVectors(vectorDir, queryText, Math.max(k * 3, 15), allowedIds);
+  }
   const queryTerms = extractQueryTerms(queryText);
 
   const ranked: RankedPolicyChunk[] = [];
@@ -908,22 +1127,63 @@ export function synthesizeExtractiveAnswerFromChunks(
     };
   }
 
-  // Pick the highest-scoring sentence plus up to 2 closely related supporting sentences from the best section/chunks
+  // Pick the highest-scoring sentence plus up to 2 closely related supporting sentences
+  // (prioritizing sentences that cover additional query terms not yet answered, e.g. vacation + sick leave)
   const bestChunk = candidates[0].chunk;
   const bestSection = candidates[0].sectionHeading;
   const chosen: CandidateSentence[] = [candidates[0]];
 
-  for (const cand of candidates.slice(1)) {
-    if (chosen.length >= 3) break;
-    const sameSection =
-      cand.chunk.policy_id === bestChunk.policy_id &&
-      cand.chunk.page_number === bestChunk.page_number &&
-      cand.sectionHeading === bestSection;
-    if (sameSection && cand.score >= topScore * 0.55) {
-      chosen.push(cand);
-    } else if (cand.score >= topScore * 0.8 && cand.directHits >= 1) {
-      chosen.push(cand);
+  const coveredTerms = new Set<string>();
+  const recordCovered = (text: string) => {
+    const low = text.toLowerCase();
+    for (const term of uniqueQueryTerms) {
+      const singular = term.endsWith('s') && term.length > 4 ? term.slice(0, -1) : term;
+      if (low.includes(term) || (singular.length >= 4 && low.includes(singular))) {
+        coveredTerms.add(term);
+      }
     }
+  };
+  recordCovered(candidates[0].text);
+
+  const remaining = candidates.slice(1);
+  while (chosen.length < 3 && remaining.length > 0) {
+    let bestIdx = -1;
+    let bestEffective = -1;
+
+    for (let i = 0; i < remaining.length; i += 1) {
+      const cand = remaining[i];
+      const sameSection =
+        cand.chunk.policy_id === bestChunk.policy_id &&
+        cand.chunk.page_number === bestChunk.page_number &&
+        cand.sectionHeading === bestSection;
+
+      const low = cand.text.toLowerCase();
+      let newTermHits = 0;
+      for (const term of uniqueQueryTerms) {
+        if (coveredTerms.has(term)) continue;
+        const singular = term.endsWith('s') && term.length > 4 ? term.slice(0, -1) : term;
+        if (low.includes(term) || (singular.length >= 4 && low.includes(singular))) {
+          newTermHits += 1;
+        }
+      }
+
+      const qualifies =
+        (sameSection && cand.score >= topScore * 0.52) ||
+        (cand.score >= topScore * 0.78 && cand.directHits >= 1) ||
+        (newTermHits > 0 && cand.score >= topScore * 0.45);
+
+      if (!qualifies) continue;
+      const effective = cand.score + newTermHits * 0.25;
+      if (effective > bestEffective) {
+        bestEffective = effective;
+        bestIdx = i;
+      }
+    }
+
+    if (bestIdx === -1) break;
+    const picked = remaining.splice(bestIdx, 1)[0];
+    chosen.push(picked);
+    recordCovered(picked.text);
   }
 
   // Restore natural reading order within the document

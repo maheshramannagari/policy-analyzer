@@ -28,7 +28,7 @@
     <main class="login-shell">
       <!-- Left Column: Brand Identity & Architectural Visual -->
       <section class="brand-panel" aria-label="PolicyMind AI Overview">
-        <a href="/login" class="brand-lockup" aria-label="PolicyMind AI Home">
+        <a href="/" class="brand-lockup" aria-label="PolicyMind AI Home">
           <div class="brand-mark" aria-hidden="true">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
               <rect x="3" y="4" width="12" height="16" rx="2.5" stroke="#FFFFFF" stroke-width="1.8" />
@@ -98,10 +98,10 @@
 
           <!-- Dynamic Header -->
           <header id="authHeader" class="auth-card-header" hidden>
-            <p id="authKicker" class="auth-kicker">Role-Based Portal Sign In</p>
-            <h2 id="authTitle" class="auth-title">Sign in to PolicyMind AI</h2>
+            <p id="authKicker" class="auth-kicker">Welcome to PolicyMind AI</p>
+            <h2 id="authTitle" class="auth-title">Choose Your Login Portal</h2>
             <p id="authSubtitle" class="auth-subtitle">
-              Choose HR Login or Employee Login, then continue with your role username or Google account.
+              Select HR Login or Employee Login below to access your PolicyMind AI workspace.
             </p>
           </header>
 
@@ -111,8 +111,159 @@
             <span id="alertMessage"></span>
           </div>
 
+          <!-- VIEW 0: Main Login Selection Screen (HR Login + Employee Login immediately visible) -->
+          <div id="portalSelectView" class="portal-select-view" hidden>
+            <div class="portal-choice-grid" role="group" aria-label="Choose login portal">
+              <button
+                type="button"
+                id="selectHrPortalBtn"
+                class="portal-choice-card portal-choice-card--hr"
+                data-select-portal="hr_admin"
+              >
+                <span class="portal-choice-icon portal-choice-icon--hr" aria-hidden="true">
+                  <svg class="portal-icon-svg" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                      <linearGradient id="pmHrPersonGrad" x1="12" y1="8" x2="32" y2="39" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#FFFFFF" />
+                        <stop offset="100%" stop-color="#D8F3F8" />
+                      </linearGradient>
+                      <linearGradient id="pmHrShieldGrad" x1="30" y1="26" x2="43" y2="43" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#38BDF8" />
+                        <stop offset="55%" stop-color="#0EA5E9" />
+                        <stop offset="100%" stop-color="#0F766E" />
+                      </linearGradient>
+                    </defs>
+                    <!-- Subtle ambient halo behind HR silhouette -->
+                    <circle cx="21" cy="21" r="15" fill="#FFFFFF" fill-opacity="0.1" />
+                    <!-- Single HR Administrator Head -->
+                    <circle cx="21" cy="15.5" r="6.2" fill="url(#pmHrPersonGrad)" />
+                    <!-- Single HR Administrator Shoulders & Executive Torso -->
+                    <path
+                      d="M9.5 36.2C9.5 29.4 14.4 24.8 21 24.8C27.6 24.8 32.5 29.4 32.5 36.2C32.5 37.5 31.4 38.5 30.1 38.5H11.9C10.6 38.5 9.5 37.5 9.5 36.2Z"
+                      fill="url(#pmHrPersonGrad)"
+                    />
+                    <!-- Subtle tailored collar V-accent -->
+                    <path
+                      d="M18.3 25.1L21 29.4L23.7 25.1"
+                      stroke="#0284C7"
+                      stroke-opacity="0.55"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                    <!-- HR Administration Shield Badge (bottom-right) -->
+                    <path
+                      d="M36 25.4L42.6 28V33.2C42.6 37.5 39.7 41.1 36 42.4C32.3 41.1 29.4 37.5 29.4 33.2V28L36 25.4Z"
+                      fill="url(#pmHrShieldGrad)"
+                      stroke="#FFFFFF"
+                      stroke-width="1.9"
+                      stroke-linejoin="round"
+                    />
+                    <!-- Crisp verified checkmark inside shield -->
+                    <path
+                      d="M33.3 33.9L35.2 35.8L39.1 31.8"
+                      stroke="#FFFFFF"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </span>
+                <span class="portal-choice-body">
+                  <span class="portal-choice-title">HR Login</span>
+                  <span class="portal-choice-desc">
+                    Upload policy PDFs, train the AI knowledge base, manage versions, and view employees.
+                  </span>
+                </span>
+                <span class="portal-choice-arrow" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12h14"></path>
+                    <path d="m13 6 6 6-6 6"></path>
+                  </svg>
+                </span>
+              </button>
+
+              <button
+                type="button"
+                id="selectEmployeePortalBtn"
+                class="portal-choice-card portal-choice-card--employee"
+                data-select-portal="employee"
+              >
+                <span class="portal-choice-icon portal-choice-icon--employee" aria-hidden="true">
+                  <svg class="portal-icon-svg" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                      <linearGradient id="pmEmpCenterGrad" x1="16" y1="10" x2="32" y2="39" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#FFFFFF" />
+                        <stop offset="100%" stop-color="#FEF3C7" />
+                      </linearGradient>
+                      <linearGradient id="pmEmpSideGrad" x1="8" y1="14" x2="40" y2="38" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#FFFBEB" stop-opacity="0.92" />
+                        <stop offset="100%" stop-color="#FDE68A" stop-opacity="0.82" />
+                      </linearGradient>
+                    </defs>
+                    <!-- Subtle ambient glow behind employee team -->
+                    <circle cx="24" cy="23" r="16" fill="#FFFFFF" fill-opacity="0.1" />
+                    <!-- Person 1 (Left) -->
+                    <circle cx="12.2" cy="18.6" r="4.1" fill="url(#pmEmpSideGrad)" />
+                    <path
+                      d="M5.4 35.1C5.4 30.3 8.4 26.9 12.6 26.9C15.1 26.9 17.2 28.1 18.5 30.1V36.4C18.5 36.8 18.1 37.2 17.7 37.2H7.2C6.2 37.2 5.4 36.3 5.4 35.1Z"
+                      fill="url(#pmEmpSideGrad)"
+                    />
+                    <!-- Person 3 (Right) -->
+                    <circle cx="35.8" cy="18.6" r="4.1" fill="url(#pmEmpSideGrad)" />
+                    <path
+                      d="M42.6 35.1C42.6 30.3 39.6 26.9 35.4 26.9C32.9 26.9 30.8 28.1 29.5 30.1V36.4C29.5 36.8 29.9 37.2 30.3 37.2H40.8C41.8 37.2 42.6 36.3 42.6 35.1Z"
+                      fill="url(#pmEmpSideGrad)"
+                    />
+                    <!-- Person 2 (Center Foreground — crisp rim separates all 3 silhouettes clearly) -->
+                    <circle
+                      cx="24"
+                      cy="15.2"
+                      r="5.4"
+                      fill="url(#pmEmpCenterGrad)"
+                      stroke="#EA580C"
+                      stroke-opacity="0.32"
+                      stroke-width="1.2"
+                    />
+                    <path
+                      d="M14.3 36.7C14.3 30.6 18.4 26.3 24 26.3C29.6 26.3 33.7 30.6 33.7 36.7C33.7 37.9 32.7 38.8 31.5 38.8H16.5C15.3 38.8 14.3 37.9 14.3 36.7Z"
+                      fill="url(#pmEmpCenterGrad)"
+                      stroke="#EA580C"
+                      stroke-opacity="0.32"
+                      stroke-width="1.2"
+                    />
+                  </svg>
+                </span>
+                <span class="portal-choice-body">
+                  <span class="portal-choice-title">Employee Login</span>
+                  <span class="portal-choice-desc">
+                    Enter your name and department to ask PolicyMind AI questions about company policies.
+                  </span>
+                </span>
+                <span class="portal-choice-arrow" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12h14"></path>
+                    <path d="m13 6 6 6-6 6"></path>
+                  </svg>
+                </span>
+              </button>
+            </div>
+
+            <p class="portal-select-note">
+              HR and Employee portals are strictly separated. Choose your portal above to continue.
+            </p>
+          </div>
+
           <!-- VIEW 1: Two-Mode Login Form (Continue with Username + Continue with Google) -->
           <form id="loginForm" class="auth-form" novalidate hidden>
+            <button type="button" id="backToPortalSelectBtn" class="back-to-select-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M19 12H5"></path>
+                <path d="m12 19-7-7 7-7"></path>
+              </svg>
+              <span>Back to Login Options</span>
+            </button>
+
             <div class="login-type-tabs" role="tablist" aria-label="Select login portal">
               <button
                 type="button"
@@ -276,6 +427,14 @@
 
           <!-- VIEW 2: One-Time Initial HR Admin Setup -->
           <form id="setupAdminForm" class="auth-form" novalidate hidden>
+            <button type="button" id="setupBackToPortalSelectBtn" class="back-to-select-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M19 12H5"></path>
+                <path d="m12 19-7-7 7-7"></path>
+              </svg>
+              <span>Back to Login Options</span>
+            </button>
+
             <div class="field-grid">
               <div class="field-group">
                 <label class="field-label" for="setupFullName">HR Full Name</label>

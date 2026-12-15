@@ -452,18 +452,51 @@ def synthesize_extractive_answer_from_chunks(
 
     best = candidates[0]
     chosen = [best]
-    for cand in candidates[1:]:
-        if len(chosen) >= 3:
+    covered_terms: set[str] = set()
+
+    def _record_covered(text: str) -> None:
+        low = text.lower()
+        for term in query_terms:
+            singular = term[:-1] if term.endswith("s") and len(term) > 4 else term
+            if term in low or (len(singular) >= 4 and singular in low):
+                covered_terms.add(term)
+
+    _record_covered(best["text"])
+    remaining = list(candidates[1:])
+
+    while len(chosen) < 3 and remaining:
+        best_idx = -1
+        best_effective = -1.0
+        for idx, cand in enumerate(remaining):
+            same_section = (
+                cand["chunk"]["policy_id"] == best["chunk"]["policy_id"]
+                and cand["chunk"]["page_number"] == best["chunk"]["page_number"]
+                and cand["section_heading"] == best["section_heading"]
+            )
+            low = cand["text"].lower()
+            new_hits = 0
+            for term in query_terms:
+                if term in covered_terms:
+                    continue
+                singular = term[:-1] if term.endswith("s") and len(term) > 4 else term
+                if term in low or (len(singular) >= 4 and singular in low):
+                    new_hits += 1
+            qualifies = (
+                (same_section and cand["score"] >= top_score * 0.52)
+                or (cand["score"] >= top_score * 0.78 and cand["direct_hits"] >= 1)
+                or (new_hits > 0 and cand["score"] >= top_score * 0.45)
+            )
+            if not qualifies:
+                continue
+            effective = cand["score"] + new_hits * 0.25
+            if effective > best_effective:
+                best_effective = effective
+                best_idx = idx
+        if best_idx == -1:
             break
-        same_section = (
-            cand["chunk"]["policy_id"] == best["chunk"]["policy_id"]
-            and cand["chunk"]["page_number"] == best["chunk"]["page_number"]
-            and cand["section_heading"] == best["section_heading"]
-        )
-        if same_section and cand["score"] >= top_score * 0.55:
-            chosen.append(cand)
-        elif cand["score"] >= top_score * 0.8 and cand["direct_hits"] >= 1:
-            chosen.append(cand)
+        picked = remaining.pop(best_idx)
+        chosen.append(picked)
+        _record_covered(picked["text"])
 
     chosen.sort(key=lambda c: c["order"])
     answer = " ".join(c["text"] for c in chosen)

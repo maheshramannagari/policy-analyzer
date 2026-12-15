@@ -66,13 +66,12 @@ def google_oauth_callback(request: Request):
 
 @app.get("/", include_in_schema=False)
 @app.get("/login", include_in_schema=False)
-def serve_login_page(request: Request):
-    """Serve the PolicyMind AI login page, or redirect authenticated users to their dashboard."""
-    user = get_optional_user(request)
-    if user:
-        target = "/hr-dashboard" if user["role"] == "hr_admin" else "/employee-dashboard"
-        return RedirectResponse(url=target, status_code=302)
-    return FileResponse(settings.FRONTEND_DIR / "pages" / "login.html")
+def serve_login_page():
+    """Always serve the main PolicyMind AI login selection page (HR Login + Employee Login)."""
+    return FileResponse(
+        settings.FRONTEND_DIR / "pages" / "login.html",
+        headers={"Cache-Control": "no-store, no-cache, must-revalidate"},
+    )
 
 
 @app.get("/hr-dashboard", include_in_schema=False)
